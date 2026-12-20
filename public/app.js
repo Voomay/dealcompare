@@ -87,26 +87,34 @@ function cornerActionsHtml(kind, id, title = '', priceText = '') {
   `;
 }
 
-async function shareDeal(kind, id, title, priceText) {
+let _currentShare = null;
+
+function openShareModal(kind, id, title, priceText) {
   const param = kind === 'match' ? `deal=${encodeURIComponent(id)}` : `item=${encodeURIComponent(id)}`;
   const shareUrl = `${window.location.origin}${window.location.pathname}?${param}`;
   const shareText = priceText ? `${title} — ${priceText} on DealCompare SA` : `${title} on DealCompare SA`;
+  _currentShare = { url: shareUrl, text: shareText, title: 'DealCompare SA' };
 
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: 'DealCompare SA', text: shareText, url: shareUrl });
-      return;
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
-    }
-  }
+  el('shareDealTitle').textContent = title || 'DealCompare SA Deal';
+  el('shareDealPrice').textContent = priceText || '';
+  el('shareUrlInput').value = shareUrl;
+  el('shareCopyBtn').textContent = 'Copy Link';
 
-  try {
-    await navigator.clipboard.writeText(shareUrl);
-    showToast('Deal link copied — paste it to share!');
-  } catch {
-    showToast(shareUrl, 5000);
-  }
+  el('shareWaBtn').href = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`;
+  el('shareFbBtn').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+  el('shareXBtn').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+  el('shareMailBtn').href = `mailto:?subject=${encodeURIComponent(`Check out this deal: ${title}`)}&body=${encodeURIComponent(`${shareText}\n\nView it here: ${shareUrl}`)}`;
+
+  el('shareNativeBtn')?.classList.toggle('hidden', typeof navigator.share !== 'function');
+  el('shareModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeShareModal() {
+  const modal = el('shareModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  modal.classList.add('hidden');
+  document.body.style.overflow = '';
 }
 
 const el = (id) => document.getElementById(id);
@@ -229,7 +237,9 @@ function renderSummary() {
   el('tabMatchesCount').textContent = (d.matches || []).length;
   el('tabAllCount').textContent = (d.deals || []).length;
   el('tabCustomCount').textContent = state.selectedIds.size;
-  if (el('tabSavedCount')) el('tabSavedCount').textContent = state.favMatches.size + state.favDeals.size;
+  const savedTotal = state.favMatches.size + state.favDeals.size;
+  if (el('tabSavedCount')) el('tabSavedCount').textContent = savedTotal;
+  if (el('navSavedCount')) el('navSavedCount').textContent = savedTotal;
 
   const strip = el('sourceStrip');
   const activeSite = el('siteFilter')?.value || 'ALL';
@@ -917,6 +927,29 @@ el('clearTrayBtn').addEventListener('click', () => {
   renderAll();
 });
 
+el('shareCloseBtn')?.addEventListener('click', closeShareModal);
+el('shareModal')?.addEventListener('click', (e) => {
+  if (e.target === el('shareModal')) closeShareModal();
+});
+el('shareCopyBtn')?.addEventListener('click', async () => {
+  const url = el('shareUrlInput').value;
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    el('shareUrlInput').select();
+    document.execCommand('copy');
+  }
+  el('shareCopyBtn').textContent = 'Copied!';
+  showToast('Link copied to clipboard!');
+  setTimeout(() => { if (el('shareCopyBtn')) el('shareCopyBtn').textContent = 'Copy Link'; }, 2000);
+});
+el('shareNativeBtn')?.addEventListener('click', async () => {
+  if (!_currentShare || !navigator.share) return;
+  try {
+    await navigator.share(_currentShare);
+  } catch {}
+});
+
 el('transferCloseBtn')?.addEventListener('click', closeTransferModal);
 el('transferCancelBtn')?.addEventListener('click', closeTransferModal);
 el('transferConfirmBtn')?.addEventListener('click', () => {
@@ -926,7 +959,10 @@ el('transferModal')?.addEventListener('click', (e) => {
   if (e.target === el('transferModal')) closeTransferModal();
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeTransferModal();
+  if (e.key === 'Escape') {
+    closeTransferModal();
+    closeShareModal();
+  }
 });
 
 document.body.addEventListener('click', (e) => {
@@ -954,7 +990,7 @@ document.body.addEventListener('click', (e) => {
   if (shareBtn) {
     e.preventDefault();
     e.stopPropagation();
-    shareDeal(
+    openShareModal(
       shareBtn.dataset.shareKind,
       shareBtn.dataset.shareId,
       shareBtn.dataset.shareTitle,

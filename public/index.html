@@ -45,6 +45,9 @@
         <button class="nav-link active" type="button" data-nav="home">Home</button>
         <button class="nav-link" type="button" data-nav="matches">Browse Comparisons</button>
         <button class="nav-link" type="button" data-nav="all">Explore All Deals</button>
+        <button class="nav-link nav-saved-link" type="button" data-nav="saved">
+          <span class="nav-heart" aria-hidden="true">♥</span> Saved <span class="nav-saved-count" id="navSavedCount">0</span>
+        </button>
       </nav>
 
       <div class="topbar-actions">
@@ -67,10 +70,7 @@
           <span class="live-dot" aria-hidden="true"></span>
           <span>Live price check across 4 SA deal sites</span>
         </div>
-        <h2 class="hero-title">Same deal. Different price.<br /><span class="hero-highlight">Stop overpaying.</span></h2>
-        <div class="hero-stamp-wrap" aria-hidden="true">
-          <span class="hero-stamp">STOP OVERPAYING</span>
-        </div>
+        <h2 class="hero-title">Same deal. Different price.<br /><span class="hero-highlight hero-marker">Stop overpaying.<svg class="hero-underline-svg" viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15 Q 85 5, 165 13 T 316 10" fill="none" stroke="#fb923c" stroke-width="5.5" stroke-linecap="round"/><path d="M18 19 Q 120 12, 240 17 T 308 15" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/></svg></span></h2>
         <p class="hero-desc">
           We index vouchers from <strong>Daddy's Deals</strong>, <strong>Hyperli</strong>, <strong>WikiDeals</strong>, and <strong>FOMO SA</strong> to catch identical experiences and highlight the cheapest site in seconds.
         </p>
@@ -344,6 +344,45 @@
       <span>Saved</span>
     </button>
   </nav>
+
+  <!-- Share Deal Modal -->
+  <div class="modal-backdrop hidden" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-card share-modal-card" role="document">
+      <button class="modal-close" id="shareCloseBtn" type="button" aria-label="Close">×</button>
+      <h3 class="modal-title" id="shareModalTitle">Share this deal</h3>
+
+      <div class="transfer-deal-preview" id="shareDealPreview">
+        <div class="transfer-deal-title" id="shareDealTitle"></div>
+        <div class="transfer-deal-price" id="shareDealPrice"></div>
+      </div>
+
+      <div class="share-grid">
+        <a class="share-btn share-wa" id="shareWaBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Zm5.79 14.22c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.12.1-1.81-.12-.42-.13-.95-.31-1.63-.6-2.86-1.23-4.73-4.13-4.88-4.32-.14-.19-1.16-1.55-1.16-2.96 0-1.4.74-2.1 1-2.38.26-.29.57-.36.76-.36h.55c.17 0 .41-.06.64.49.24.57.81 1.97.88 2.11.07.15.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.5-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.97 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.64-.14.26.1 1.67.79 1.95.93.29.14.48.22.55.34.07.12.07.69-.17 1.37Z"/></svg>
+          <span>WhatsApp</span>
+        </a>
+        <a class="share-btn share-fb" id="shareFbBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.87.24-1.46 1.5-1.46h1.6V4.95c-.28-.04-1.23-.12-2.34-.12-2.31 0-3.9 1.41-3.9 4v2.17H7.7v3h2.66v8h3.14Z"/></svg>
+          <span>Facebook</span>
+        </a>
+        <a class="share-btn share-x" id="shareXBtn" href="#" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21l-6.56 7.5L22 22h-6.17l-4.83-6.32L5.47 22H2.71l7.02-8.03L2 2h6.32l4.37 5.77L18.244 2Zm-1.08 18h1.53L7.02 3.9H5.38L17.164 20Z"/></svg>
+          <span>X / Twitter</span>
+        </a>
+        <a class="share-btn share-mail" id="shareMailBtn" href="#">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          <span>Email</span>
+        </a>
+      </div>
+
+      <div class="share-copy-row">
+        <input class="share-url-input" id="shareUrlInput" type="text" readonly aria-label="Shareable deal link" />
+        <button class="btn btn-emerald" id="shareCopyBtn" type="button">Copy Link</button>
+      </div>
+
+      <button class="btn btn-secondary share-native-btn hidden" id="shareNativeBtn" type="button">More sharing options…</button>
+    </div>
+  </div>
 
   <!-- Toast -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
