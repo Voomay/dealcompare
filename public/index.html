@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>DealCompare SA — Daddy's Deals vs Hyperli vs WikiDeals vs FOMO SA</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230f172a'/%3E%3Cstop offset='1' stop-color='%23ea580c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 24h20l6 8-6 8H18a4 4 0 0 1-4-4v-8a4 4 0 0 1 4-4z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='32' r='3' fill='%23fb923c'/%3E%3Cpath d='M36 18h10l6 8-6 8' fill='none' stroke='%23fb923c' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="dcLogoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0b1220"/>
+                <stop offset="52%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#ea580c"/>
+              </linearGradient>
+            </defs>
+            <rect width="40" height="40" rx="11" fill="url(#dcLogoGrad)"/>
+            <!-- Back tag (coral comparison layer) -->
+            <path d="M16 11.5h11.2c.8 0 1.6.4 2.1 1l4.2 5.2c.7.9.7 2.1 0 3l-4.2 5.2c-.5.6-1.3 1-2.1 1" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Front price tag -->
+            <path d="M9.5 16.5A2.5 2.5 0 0 1 12 14h10.2c.8 0 1.5.35 2 .95l4.1 5.05-4.1 5.05c-.5.6-1.2.95-2 .95H12a2.5 2.5 0 0 1-2.5-2.5v-7Z" fill="rgba(255,255,255,0.08)" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/>
+            <!-- Check / best price sparkle -->
+            <circle cx="15.2" cy="20" r="2.1" fill="#fb923c"/>
+            <path d="M20 20h3.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">DealCompare <span class="accent">SA</span></h1>
+          <p class="brand-sub">Daddy's Deals · Hyperli · WikiDeals · FOMO SA</p>
+        </div>
+      </div>
+
+      <nav class="topbar-nav" aria-label="Main navigation">
+        <button class="nav-link active" type="button" data-nav="home">Home</button>
+        <button class="nav-link" type="button" data-nav="matches">Browse Comparisons</button>
+        <button class="nav-link" type="button" data-nav="all">Explore All Deals</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="sync-meta" id="syncMeta">Loading snapshot…</span>
+        <button class="btn btn-secondary btn-sm topbar-sync-btn" id="syncBtn" type="button" title="Refresh live deals">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+          <span class="sync-btn-label">Refresh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" aria-label="Introduction">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>Live price check across 4 SA deal sites</span>
+        </div>
+        <h2 class="hero-title">Same deal. Different price.<br /><span class="hero-highlight">Stop overpaying.</span></h2>
+        <p class="hero-desc">
+          We index vouchers from <strong>Daddy's Deals</strong>, <strong>Hyperli</strong>, <strong>WikiDeals</strong>, and <strong>FOMO SA</strong> to catch identical experiences and highlight the cheapest site in seconds.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#comparisons" class="btn btn-emerald btn-lg" id="heroBrowseBtn">Browse Comparisons</a>
+          <button class="btn btn-hero-ghost btn-lg" id="heroAllDealsBtn" type="button">Explore All Deals</button>
+        </div>
+        <div class="hero-trust">
+          <span><strong id="heroDealsCount">—</strong> live deals</span>
+          <span class="hero-sep" aria-hidden="true">•</span>
+          <span><strong id="heroMatchesCount">—</strong> matched deals</span>
+          <span class="hero-sep" aria-hidden="true">•</span>
+          <span>Up to <strong id="heroMaxSave">—</strong> saved</span>
+        </div>
+      </div>
+
+      <div class="hero-spotlight" id="heroSpotlight">
+        <div class="spotlight-label">Top saving spotted</div>
+        <div class="spotlight-loading">Finding the biggest price gap…</div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container main" id="comparisons">
+    <!-- Source Status Strip -->
+    <section class="source-strip" id="sourceStrip" aria-label="Tracked deal websites"></section>
+
+    <!-- Category Quick Filter Pills -->
+    <section class="cat-pills-bar" id="catPillsBar" aria-label="Browse by category">
+      <button class="cat-pill active" type="button" data-cat-pill="ALL">All Categories</button>
+      <button class="cat-pill" type="button" data-cat-pill="Spa & Beauty">Spa &amp; Beauty</button>
+      <button class="cat-pill" type="button" data-cat-pill="Accommodation">Accommodation</button>
+      <button class="cat-pill" type="button" data-cat-pill="Food & Drink">Food &amp; Drink</button>
+      <button class="cat-pill" type="button" data-cat-pill="Activities & Lifestyle">Activities &amp; Lifestyle</button>
+      <button class="cat-pill" type="button" data-cat-pill="Other">Other</button>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Comparison summary">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Deals Indexed</div>
+        <div class="kpi-value" id="kpiTotalDeals">—</div>
+        <div class="kpi-foot">From 4 SA deal sites</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cross-Site Matches</div>
+        <div class="kpi-value" id="kpiMatches">—</div>
+        <div class="kpi-foot" id="kpiMatchesFoot">Deals found on 2+ sites</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Price Differences</div>
+        <div class="kpi-value emerald" id="kpiDiffs">—</div>
+        <div class="kpi-foot" id="kpiAvgSpread">Avg spread: —</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Biggest Saving Found</div>
+        <div class="kpi-value emerald" id="kpiMaxSave">—</div>
+        <div class="kpi-foot">On the exact same deal</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="matches">
+        Price Comparisons <span class="tab-badge" id="tabMatchesCount">0</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="all">
+        All Deals <span class="tab-badge" id="tabAllCount">0</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="custom">
+        Compare Side-by-Side <span class="tab-badge" id="tabCustomCount">0</span>
+      </button>
+    </nav>
+
+    <!-- Filter Bar -->
+    <section class="controls" id="controlsBar">
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="searchInput" type="search" placeholder="Search spa, hotel, restaurant, vendor, or Cape Town area…" />
+      </div>
+
+      <select id="categoryFilter" aria-label="Category filter">
+        <option value="ALL">All Categories</option>
+        <option value="Spa & Beauty">Spa &amp; Beauty</option>
+        <option value="Accommodation">Accommodation</option>
+        <option value="Food & Drink">Food &amp; Drink</option>
+        <option value="Activities & Lifestyle">Activities &amp; Lifestyle</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <select id="regionFilter" aria-label="Region filter">
+        <option value="ALL">All Regions</option>
+        <option value="Cape Town">Cape Town &amp; WC</option>
+        <option value="Johannesburg">Johannesburg</option>
+        <option value="Pretoria">Pretoria</option>
+        <option value="Durban">Durban</option>
+        <option value="South Africa">Other SA</option>
+      </select>
+
+      <select id="siteFilter" class="hidden" aria-label="Site filter">
+        <option value="ALL">All 4 Sites</option>
+        <option value="daddysdeals">Daddy's Deals</option>
+        <option value="hyperli">Hyperli</option>
+        <option value="wikideals">WikiDeals</option>
+        <option value="fomosa">FOMO SA</option>
+      </select>
+
+      <select id="minSitesFilter" aria-label="Minimum sites matched">
+        <option value="2">2+ sites matched</option>
+        <option value="3">3+ sites matched</option>
+        <option value="diff">Only price differences</option>
+      </select>
+
+      <select id="sortSelect" aria-label="Sort results">
+        <option value="savings">Biggest R Saving</option>
+        <option value="spread">Biggest % Difference</option>
+        <option value="sites">Most Sites Matched</option>
+        <option value="price-asc">Lowest Price</option>
+        <option value="price-desc">Highest Price</option>
+        <option value="confidence">Best Match Score</option>
+      </select>
+
+      <div class="view-toggle" id="viewToggle" role="group" aria-label="Layout format">
+        <button class="view-btn active" type="button" data-layout="list" title="List view" aria-pressed="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+          </svg>
+          <span>List</span>
+        </button>
+        <button class="view-btn" type="button" data-layout="grid" title="Grid view" aria-pressed="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+          </svg>
+          <span>Grid</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- View: Matches -->
+    <section id="viewMatches" class="view active">
+      <div id="matchesList" class="matches-list"></div>
+    </section>
+
+    <!-- View: All Deals -->
+    <section id="viewAll" class="view">
+      <div id="allDealsGrid" class="deals-grid"></div>
+      <div class="load-more-wrap">
+        <button class="btn btn-secondary hidden" id="loadMoreBtn" type="button">Load more deals</button>
+      </div>
+    </section>
+
+    <!-- View: Custom Compare -->
+    <section id="viewCustom" class="view">
+      <div id="customCompareArea"></div>
+    </section>
+  </main>
+
+  <!-- Floating Custom Compare Tray -->
+  <div class="compare-tray hidden" id="compareTray">
+    <div class="compare-tray-inner">
+      <div class="tray-info">
+        <strong id="trayCount">0 deals selected</strong>
+        <span>Pick 2–4 deals from "All Deals" to compare manually</span>
+      </div>
+      <div class="tray-actions">
+        <button class="btn btn-ghost-light" id="clearTrayBtn" type="button">Clear</button>
+        <button class="btn btn-emerald" id="openCustomBtn" type="button">Compare Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transfer Disclaimer Modal -->
+  <div class="modal-backdrop hidden" id="transferModal" role="dialog" aria-modal="true" aria-labelledby="transferModalTitle">
+    <div class="modal-card" role="document">
+      <button class="modal-close" id="transferCloseBtn" type="button" aria-label="Close">×</button>
+
+      <div class="transfer-visual" aria-hidden="true">
+        <div class="transfer-logo-slot">
+          <div class="transfer-main-logo">
+            <svg viewBox="0 0 40 40" width="52" height="52" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="dcModalGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0b1220"/>
+                  <stop offset="52%" stop-color="#1e293b"/>
+                  <stop offset="100%" stop-color="#ea580c"/>
+                </linearGradient>
+              </defs>
+              <rect width="40" height="40" rx="11" fill="url(#dcModalGrad)"/>
+              <path d="M16 11.5h11.2c.8 0 1.6.4 2.1 1l4.2 5.2c.7.9.7 2.1 0 3l-4.2 5.2c-.5.6-1.3 1-2.1 1" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9.5 16.5A2.5 2.5 0 0 1 12 14h10.2c.8 0 1.5.35 2 .95l4.1 5.05-4.1 5.05c-.5.6-1.2.95-2 .95H12a2.5 2.5 0 0 1-2.5-2.5v-7Z" fill="rgba(255,255,255,0.08)" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/>
+              <circle cx="15.2" cy="20" r="2.1" fill="#fb923c"/>
+              <path d="M20 20h3.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="transfer-logo-caption">DealCompare SA</span>
+        </div>
+
+        <div class="transfer-arrow-line">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+          </svg>
+        </div>
+
+        <div class="transfer-logo-slot">
+          <div class="transfer-partner-logo" id="transferPartnerChip">
+            <img id="transferPartnerImg" src="" alt="" />
+            <span class="source-dot transfer-partner-fallback" id="transferPartnerDot">WD</span>
+          </div>
+          <span class="transfer-logo-caption" id="transferPartnerName">Partner Site</span>
+        </div>
+      </div>
+
+      <h3 class="modal-title" id="transferModalTitle">Heading to <span id="transferSiteHeading">the deal site</span></h3>
+
+      <div class="transfer-deal-preview hidden" id="transferDealPreview">
+        <div class="transfer-deal-title" id="transferDealTitle"></div>
+        <div class="transfer-deal-price" id="transferDealPrice"></div>
+      </div>
+
+      <div class="transfer-notice">
+        <svg class="transfer-notice-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <p><strong>Comparison site only.</strong> Purchases happen directly on <strong id="transferSiteInline">this site</strong>.</p>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="transferCancelBtn" type="button">Stay Here</button>
+        <a class="btn btn-emerald" id="transferConfirmBtn" href="#" target="_blank" rel="noopener noreferrer">Continue to <span id="transferBtnSite">Site</span> ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile App Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <button class="mbn-item active" type="button" data-nav="home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/>
+      </svg>
+      <span>Home</span>
+    </button>
+    <button class="mbn-item" type="button" data-nav="matches">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 7h18"/><path d="M3 12h18"/><path d="M3 17h12"/>
+      </svg>
+      <span>Compare</span>
+    </button>
+    <button class="mbn-item" type="button" data-nav="all">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+      </svg>
+      <span>All Deals</span>
+    </button>
+  </nav>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <div class="footer-brand">
+          <div class="brand-mark footer-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="dcFooterGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0f172a"/>
+                  <stop offset="100%" stop-color="#ea580c"/>
+                </linearGradient>
+              </defs>
+              <rect width="40" height="40" rx="11" fill="url(#dcFooterGrad)"/>
+              <path d="M16 11.5h11.2c.8 0 1.6.4 2.1 1l4.2 5.2c.7.9.7 2.1 0 3l-4.2 5.2c-.5.6-1.3 1-2.1 1" stroke="#fb923c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9.5 16.5A2.5 2.5 0 0 1 12 14h10.2c.8 0 1.5.35 2 .95l4.1 5.05-4.1 5.05c-.5.6-1.2.95-2 .95H12a2.5 2.5 0 0 1-2.5-2.5v-7Z" fill="rgba(255,255,255,0.08)" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/>
+              <circle cx="15.2" cy="20" r="2.1" fill="#fb923c"/>
+              <path d="M20 20h3.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="footer-brand-name">DealCompare <span class="hero-highlight">SA</span></span>
+        </div>
+        <p class="footer-desc">
+          Compare identical South African vouchers across four major deal sites and stop paying more for the exact same experience.
+        </p>
+        <div class="footer-live-badge">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="footerStatsText">Live SA deal index</span>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><button type="button" class="footer-link-btn" data-footer-tab="matches">Price Comparisons</button></li>
+          <li><button type="button" class="footer-link-btn" data-footer-tab="all">Explore All Deals</button></li>
+          <li><button type="button" class="footer-link-btn" data-footer-tab="custom">Compare Side-by-Side</button></li>
+          <li><button type="button" class="footer-link-btn" id="footerSyncBtn">Refresh Live Deals</button></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Categories</h4>
+        <ul>
+          <li><button type="button" class="footer-link-btn" data-footer-cat="Spa & Beauty">Spa &amp; Beauty</button></li>
+          <li><button type="button" class="footer-link-btn" data-footer-cat="Accommodation">Accommodation</button></li>
+          <li><button type="button" class="footer-link-btn" data-footer-cat="Food & Drink">Food &amp; Drink</button></li>
+          <li><button type="button" class="footer-link-btn" data-footer-cat="Activities & Lifestyle">Activities &amp; Lifestyle</button></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Tracked Sites</h4>
+        <ul>
+          <li><a href="https://daddysdeals.co.za/" target="_blank" rel="noopener noreferrer">Daddy's Deals ↗</a></li>
+          <li><a href="https://hyperli.com/pages/cape-town" target="_blank" rel="noopener noreferrer">Hyperli Cape Town ↗</a></li>
+          <li><a href="https://wikideals.co.za/" target="_blank" rel="noopener noreferrer">WikiDeals ↗</a></li>
+          <li><a href="https://fomosa.co.za/" target="_blank" rel="noopener noreferrer">FOMO SA ↗</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>© 2026 DealCompare SA — Independent South African deal price checker.</span>
+        <span>Prices reflect public listings at sync time; always verify final voucher terms before purchasing.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "sa-deal-compare",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Price comparison dashboard for Daddy's Deals, Hyperli, WikiDeals, and FOMO SA",
+  "scripts": {
+    "sync": "node scraper.mjs",
+    "start": "node server.mjs"
+  }
+}

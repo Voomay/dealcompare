@@ -1,0 +1,801 @@
+const SOURCE_META = {
+  daddysdeals: {
+    name: "Daddy's Deals",
+    short: 'DD',
+    color: '#e11d48',
+    url: 'https://daddysdeals.co.za/',
+    logo: 'https://www.google.com/s2/favicons?domain=daddysdeals.co.za&sz=128',
+  },
+  hyperli: {
+    name: 'Hyperli',
+    short: 'HY',
+    color: '#2563eb',
+    url: 'https://hyperli.com/pages/cape-town',
+    logo: 'https://hyperli.com/cdn/shop/files/hyperli-logogram.png?v=1676032658',
+  },
+  wikideals: {
+    name: 'WikiDeals',
+    short: 'WD',
+    color: '#d97706',
+    url: 'https://wikideals.co.za/',
+    logo: 'https://wikideals.co.za/media/favicon/websites/1/favicon.png',
+  },
+  fomosa: {
+    name: 'FOMO SA',
+    short: 'FM',
+    color: '#7c3aed',
+    url: 'https://fomosa.co.za/',
+    logo: 'https://fomosa.co.za/wp-content/uploads/2020/02/cropped-Fomo-favicon-19-1-300x300.png',
+  },
+};
+
+function siteLogoHtml(meta, sizeClass = '') {
+  if (!meta.logo) {
+    return `<span class="source-dot ${sizeClass}" style="background:${meta.color}">${esc(meta.short)}</span>`;
+  }
+  return `
+    <span class="source-logo-wrap ${sizeClass}" style="--site-color:${meta.color}">
+      <img src="${esc(meta.logo)}" alt="${esc(meta.name)}" loading="lazy"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
+      <span class="source-logo-fallback" style="background:${meta.color};display:none">${esc(meta.short)}</span>
+    </span>
+  `;
+}
+
+const state = {
+  data: null,
+  tab: 'matches',
+  matchLayout: localStorage.getItem('dc-match-layout') || 'list',
+  allDealsLimit: 48,
+  selectedIds: new Set(),
+  spotlightIdx: 0,
+  spotlightTimer: null,
+};
+
+const el = (id) => document.getElementById(id);
+
+function fmtZar(val) {
+  if (val == null || !Number.isFinite(Number(val))) return '—';
+  const n = Number(val);
+  return 'R' + (Number.isInteger(n) ? n.toLocaleString('en-ZA') : n.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+}
+
+function esc(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function showToast(msg, ms = 3200) {
+  const t = el('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.add('hidden'), ms);
+}
+
+function transferAttrs(url, source, sourceName, title = '', price = null) {
+  const priceStr = price != null && Number.isFinite(Number(price)) ? fmtZar(price) : '';
+  return `href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-transfer-url="${esc(url)}" data-transfer-source="${esc(source || '')}" data-transfer-name="${esc(sourceName || '')}" data-transfer-title="${esc(title)}" data-transfer-price="${esc(priceStr)}"`;
+}
+
+function openTransferModal({ url, source, sourceName, title, price }) {
+  const meta = SOURCE_META[source] || { name: sourceName || 'the deal site', short: (sourceName || '?').slice(0, 2).toUpperCase(), color: '#ea580c' };
+  const name = meta.name || sourceName || 'the deal site';
+
+  const partnerImg = el('transferPartnerImg');
+  const partnerDot = el('transferPartnerDot');
+  partnerDot.textContent = meta.short || name.slice(0, 2).toUpperCase();
+  partnerDot.style.background = meta.color || '#ea580c';
+  if (meta.logo) {
+    partnerImg.src = meta.logo;
+    partnerImg.alt = name;
+    partnerImg.style.display = 'block';
+    partnerDot.style.display = 'none';
+    partnerImg.onerror = () => {
+      partnerImg.style.display = 'none';
+      partnerDot.style.display = 'grid';
+    };
+  } else {
+    partnerImg.style.display = 'none';
+    partnerDot.style.display = 'grid';
+  }
+  el('transferPartnerName').textContent = name;
+  el('transferSiteHeading').textContent = name;
+  el('transferSiteInline').textContent = name;
+  el('transferBtnSite').textContent = name;
+  el('transferConfirmBtn').setAttribute('href', url);
+
+  const preview = el('transferDealPreview');
+  if (title || price) {
+    el('transferDealTitle').textContent = title || '';
+    el('transferDealPrice').textContent = price || '';
+    preview.classList.remove('hidden');
+  } else {
+    preview.classList.add('hidden');
+  }
+
+  el('transferModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  el('transferConfirmBtn').focus();
+}
+
+function closeTransferModal() {
+  const modal = el('transferModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  modal.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function updateTopbarHeightVar() {
+  const topbar = document.querySelector('.topbar');
+  if (!topbar) return;
+  document.documentElement.style.setProperty('--topbar-h', `${Math.ceil(topbar.getBoundingClientRect().height)}px`);
+}
+
+function formatRelativeTime(iso) {
+  if (!iso) return 'Not synced yet';
+  const d = new Date(iso);
+  const diffMin = Math.round((Date.now() - d.getTime()) / 60000);
+  if (diffMin < 1) return 'Synced just now';
+  if (diffMin < 60) return `Synced ${diffMin}m ago`;
+  const diffHr = Math.round(diffMin / 60);
+  if (diffHr < 24) return `Synced ${diffHr}h ago`;
+  return `Synced ${d.toLocaleDateString('en-ZA')} ${d.toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit' })}`;
+}
+
+function renderSummary() {
+  const d = state.data;
+  if (!d) return;
+  const s = d.stats || {};
+
+  el('syncMeta').textContent = formatRelativeTime(d.lastSynced);
+  el('kpiTotalDeals').textContent = (s.totalDeals || 0).toLocaleString('en-ZA');
+  el('kpiMatches').textContent = (s.totalMatches || 0).toLocaleString('en-ZA');
+  el('kpiMatchesFoot').textContent = s.threePlusMatches
+    ? `${s.threePlusMatches} found on 3+ sites`
+    : 'Deals found on 2+ sites';
+  el('kpiDiffs').textContent = (s.matchesWithPriceDiff || 0).toLocaleString('en-ZA');
+  el('kpiAvgSpread').textContent = `Avg spread: ${s.avgSpreadPct || 0}%`;
+  el('kpiMaxSave').textContent = s.maxSavingsAmount ? fmtZar(s.maxSavingsAmount) : 'R0';
+
+  // Hero stats
+  if (el('heroDealsCount')) el('heroDealsCount').textContent = (s.totalDeals || 0).toLocaleString('en-ZA');
+  if (el('heroMatchesCount')) el('heroMatchesCount').textContent = (s.totalMatches || 0).toLocaleString('en-ZA');
+  if (el('heroMaxSave')) el('heroMaxSave').textContent = s.maxSavingsAmount ? fmtZar(s.maxSavingsAmount) : 'R0';
+  if (el('footerStatsText')) el('footerStatsText').textContent = `${(s.totalDeals || 0).toLocaleString('en-ZA')} deals · ${s.totalMatches || 0} cross-site matches`;
+  renderHeroSpotlight();
+
+  el('tabMatchesCount').textContent = (d.matches || []).length;
+  el('tabAllCount').textContent = (d.deals || []).length;
+  el('tabCustomCount').textContent = state.selectedIds.size;
+
+  const strip = el('sourceStrip');
+  const activeSite = el('siteFilter')?.value || 'ALL';
+  strip.innerHTML = Object.entries(SOURCE_META).map(([id, meta]) => {
+    const count = s.bySource?.[id] ?? 0;
+    const isActive = state.tab === 'all' && activeSite === id;
+    return `
+      <button class="source-pill ${isActive ? 'active' : ''}" type="button" data-filter-source="${id}" aria-pressed="${isActive}">
+        <span class="source-pill-left">
+          ${siteLogoHtml(meta, 'lg')}
+          <span class="source-name">${esc(meta.name)}</span>
+        </span>
+        <span class="source-count">${count} deals</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function getSpotlightPool() {
+  const matches = state.data?.matches || [];
+  return matches
+    .filter((m) => m.savingsAmount > 0)
+    .sort((a, b) => b.savingsAmount - a.savingsAmount || b.siteCount - a.siteCount);
+}
+
+function startSpotlightRotation() {
+  clearInterval(state.spotlightTimer);
+  const pool = getSpotlightPool();
+  if (pool.length <= 1) return;
+  state.spotlightTimer = setInterval(() => {
+    const currentPool = getSpotlightPool();
+    if (currentPool.length <= 1) return;
+    state.spotlightIdx = (state.spotlightIdx + 1) % currentPool.length;
+    renderHeroSpotlight(true);
+  }, 30000);
+}
+
+function renderHeroSpotlight(animate = false) {
+  const spot = el('heroSpotlight');
+  if (!spot) return;
+  const pool = getSpotlightPool();
+  if (!pool.length) {
+    clearInterval(state.spotlightTimer);
+    spot.innerHTML = `
+      <div class="spotlight-label">Top saving spotted</div>
+      <div class="spotlight-loading">Click "Refresh Live Deals" to compare prices.</div>
+    `;
+    return;
+  }
+
+  if (state.spotlightIdx >= pool.length) state.spotlightIdx = 0;
+  const top = pool[state.spotlightIdx];
+  const lowOffer = top.offers[0];
+  const highOffer = top.offers[top.offers.length - 1];
+  const lowMeta = SOURCE_META[lowOffer.source] || { name: lowOffer.sourceName, color: '#ea580c' };
+  const highMeta = SOURCE_META[highOffer.source] || { name: highOffer.sourceName, color: '#64748b' };
+
+  spot.innerHTML = `
+    <div class="spotlight-inner ${animate ? 'spotlight-fade' : ''}">
+      <div class="spotlight-top-row">
+        <span class="spotlight-label">Top saving spotted</span>
+        <span class="spotlight-save-pill">Save ${fmtZar(top.savingsAmount)} (${top.savingsPct}%)</span>
+      </div>
+      ${top.image ? `<div class="spotlight-img-wrap"><img src="${esc(top.image)}" alt="${esc(top.title)}" loading="eager" onerror="this.parentElement.remove()" /></div>` : ''}
+      <h3 class="spotlight-title">${esc(top.title)}</h3>
+      <div class="spotlight-compare">
+        <div class="spotlight-row best">
+          <span class="spotlight-site">${siteLogoHtml(lowMeta, 'sm')}<span>${esc(lowMeta.name)}</span></span>
+          <strong class="spotlight-price">${fmtZar(lowOffer.price)}</strong>
+        </div>
+        <div class="spotlight-row">
+          <span class="spotlight-site">${siteLogoHtml(highMeta, 'sm')}<span>${esc(highMeta.name)}</span></span>
+          <span class="spotlight-price old">${fmtZar(highOffer.price)}</span>
+        </div>
+      </div>
+      <a class="btn btn-emerald btn-sm spotlight-btn" ${transferAttrs(lowOffer.url, lowOffer.source, lowMeta.name, top.title, lowOffer.price)}>Get Deal ↗</a>
+    </div>
+  `;
+
+  if (!state.spotlightTimer && pool.length > 1) {
+    startSpotlightRotation();
+  }
+}
+
+function getFilters() {
+  return {
+    q: el('searchInput').value.trim().toLowerCase(),
+    cat: el('categoryFilter').value,
+    region: el('regionFilter').value,
+    site: el('siteFilter').value,
+    minSites: el('minSitesFilter').value,
+    sort: el('sortSelect').value,
+  };
+}
+
+function renderMatches() {
+  const list = el('matchesList');
+  list.classList.toggle('is-grid', state.matchLayout === 'grid');
+  const matches = state.data?.matches || [];
+  const f = getFilters();
+
+  let filtered = matches.filter((m) => {
+    if (f.cat !== 'ALL' && m.category !== f.cat) return false;
+    if (f.region !== 'ALL' && !m.offers.some(o => o.region === f.region)) return false;
+    if (f.minSites === '3' && m.siteCount < 3) return false;
+    if (f.minSites === 'diff' && m.savingsAmount <= 0) return false;
+    if (f.q) {
+      const hay = `${m.title} ${m.vendor} ${m.location} ${m.category} ${m.offers.map(o => `${o.title} ${o.vendor} ${o.sourceName}`).join(' ')}`.toLowerCase();
+      if (!hay.includes(f.q)) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (f.sort === 'savings') return b.savingsAmount - a.savingsAmount || b.siteCount - a.siteCount;
+    if (f.sort === 'spread') return b.savingsPct - a.savingsPct || b.savingsAmount - a.savingsAmount;
+    if (f.sort === 'sites') return b.siteCount - a.siteCount || b.savingsAmount - a.savingsAmount;
+    if (f.sort === 'price-asc') return a.lowestPrice - b.lowestPrice;
+    if (f.sort === 'price-desc') return b.lowestPrice - a.lowestPrice;
+    if (f.sort === 'confidence') return b.matchScore - a.matchScore || b.savingsAmount - a.savingsAmount;
+    return 0;
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <h3>No matching comparisons found</h3>
+        <p>Try clearing your filters, switching to "All Deals" to compare manually, or clicking "Refresh Live Deals".</p>
+      </div>`;
+    return;
+  }
+
+  const renderMatchCard = (m, stackRank = 0) => {
+    const confClass = m.confidence === 'Exact' ? 'pill-conf-exact' : m.confidence === 'High' ? 'pill-conf-high' : 'pill-conf-likely';
+    const hasDiff = m.savingsAmount > 0;
+    const isStacked = stackRank > 0;
+    const stackStyle = isStacked ? `style="--stack-i:${stackRank - 1}" data-stack-rank="${stackRank}"` : '';
+
+    const offersHtml = m.offers.map((o) => {
+      const meta = SOURCE_META[o.source] || { name: o.sourceName, short: '?', color: '#475569' };
+      const diff = Math.round((o.price - m.lowestPrice) * 100) / 100;
+      const isCheapest = diff === 0 && hasDiff;
+      const deltaClass = isCheapest ? 'best' : diff > 0 ? 'more' : 'equal';
+      const deltaLabel = isCheapest ? 'Cheapest' : diff > 0 ? `+${fmtZar(diff)}` : 'Same price';
+
+      return `
+        <div class="offer-row ${isCheapest ? 'cheapest' : ''}">
+          <div class="offer-site">
+            ${siteLogoHtml(meta)}
+            <span class="offer-site-name">${esc(meta.name)}</span>
+          </div>
+          <div class="offer-title" title="${esc(o.title)}">${esc(o.title)}</div>
+          <div class="offer-price-col">
+            <span class="offer-price">${fmtZar(o.price)}</span>
+            ${o.originalPrice ? `<span class="offer-orig">${fmtZar(o.originalPrice)}</span>` : ''}
+          </div>
+          <span class="offer-delta ${deltaClass}">${deltaLabel}</span>
+          <a class="btn btn-secondary btn-sm" ${transferAttrs(o.url, o.source, meta.name, o.title || m.title, o.price)}>Get Deal ↗</a>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <article class="match-card" ${stackStyle}>
+        <div class="match-media">
+          ${m.image
+            ? `<img src="${esc(m.image)}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()" />`
+            : `<div class="match-media-placeholder">No image</div>`
+          }
+          <div class="match-media-badges">
+            ${isStacked ? `<span class="sticky-rank-badge">#${stackRank}${stackRank === 1 ? ' Top Deal' : ''}</span>` : ''}
+            <span class="pill pill-dark">${m.siteCount} sites</span>
+            <span class="pill ${confClass}">${esc(m.confidence)} ${m.matchScore}%</span>
+          </div>
+        </div>
+        <div class="match-body">
+          ${isStacked ? `
+            <div class="sticky-card-tab">
+              <span class="sticky-card-tab-text">Top ${Math.min(5, filtered.length)} Pick · #${stackRank}</span>
+            </div>
+          ` : ''}
+          <div class="match-head">
+            <div style="min-width:0">
+              <h2 class="match-title">${esc(m.title)}</h2>
+              <div class="match-meta">
+                <span class="pill pill-cat">${esc(m.category)}</span>
+                ${m.variation ? `<span class="pill pill-var">${esc(m.variation)}</span>` : ''}
+                ${m.vendor ? `<span>${esc(m.vendor)}</span>` : ''}
+                ${m.location ? `<span>· ${esc(m.location)}</span>` : ''}
+              </div>
+            </div>
+            <div class="savings-box ${hasDiff ? '' : 'same'}">
+              <div class="savings-label">${hasDiff ? `Save on ${esc(m.cheapestSourceName)}` : 'Price spread'}</div>
+              <div class="savings-amount">${hasDiff ? `${fmtZar(m.savingsAmount)} (${m.savingsPct}%)` : 'Identical'}</div>
+            </div>
+          </div>
+          <div class="offers-list">${offersHtml}</div>
+          ${m.reason ? `<div class="match-reason">Match signal: ${esc(m.reason)}</div>` : ''}
+        </div>
+      </article>
+    `;
+  };
+
+  if (state.matchLayout === 'list' && filtered.length >= 2) {
+    const topFive = filtered.slice(0, 5);
+    const rest = filtered.slice(5);
+    list.innerHTML = `
+      <div class="sticky-deck-header">
+        <span class="sticky-deck-label"><span class="sticky-deck-dot" aria-hidden="true"></span>Top ${topFive.length} Deals — Stacked View</span>
+        <span class="sticky-deck-hint">Scroll to stack each deal over the previous one</span>
+      </div>
+      <div class="sticky-deck">
+        ${topFive.map((m, idx) => renderMatchCard(m, idx + 1)).join('')}
+      </div>
+      ${rest.length ? `
+        <div class="matches-rest-header">
+          <span>More Comparisons (${rest.length})</span>
+        </div>
+        <div class="matches-rest">
+          ${rest.map((m) => renderMatchCard(m, 0)).join('')}
+        </div>
+      ` : ''}
+    `;
+    return;
+  }
+
+  list.innerHTML = filtered.map((m) => renderMatchCard(m, 0)).join('');
+}
+
+function renderAllDeals() {
+  const grid = el('allDealsGrid');
+  const deals = state.data?.deals || [];
+  const f = getFilters();
+
+  let filtered = deals.filter((d) => {
+    if (f.cat !== 'ALL' && d.category !== f.cat) return false;
+    if (f.region !== 'ALL' && d.region !== f.region) return false;
+    if (f.site !== 'ALL' && d.source !== f.site) return false;
+    if (f.q) {
+      const hay = `${d.title} ${d.vendor} ${d.location} ${d.sourceName} ${d.category}`.toLowerCase();
+      if (!hay.includes(f.q)) return false;
+    }
+    return true;
+  });
+
+  if (f.sort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+  else if (f.sort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+  else filtered.sort((a, b) => (b.discountPct || 0) - (a.discountPct || 0));
+
+  const visible = filtered.slice(0, state.allDealsLimit);
+  const remaining = Math.max(0, filtered.length - visible.length);
+  const loadMoreBtn = el('loadMoreBtn');
+  loadMoreBtn.classList.toggle('hidden', remaining === 0);
+  if (remaining > 0) {
+    loadMoreBtn.textContent = `Load more deals (${remaining.toLocaleString('en-ZA')} remaining)`;
+  }
+
+  if (!visible.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><h3>No deals match your filters</h3><p>Try widening your search or selecting another category.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = visible.map((d) => {
+    const meta = SOURCE_META[d.source] || { name: d.sourceName, color: '#475569' };
+    const selected = state.selectedIds.has(d.id);
+    return `
+      <article class="deal-card">
+        <div class="deal-img-wrap">
+          ${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.title)}" loading="lazy" onerror="this.remove()" />` : ''}
+          <span class="deal-source-logo" title="${esc(meta.name)}">
+            ${siteLogoHtml(meta, 'deal-badge')}
+          </span>
+          ${d.discountPct > 0 ? `<span class="deal-disc-tag">-${d.discountPct}%</span>` : ''}
+        </div>
+        <div class="deal-body">
+          <h3 class="deal-title" title="${esc(d.title)}">${esc(d.title)}</h3>
+          <div class="deal-meta">${esc(d.category)}${d.location ? ` · ${esc(d.location)}` : ''}</div>
+          <div class="deal-footer">
+            <div>
+              <span class="deal-price-main">${fmtZar(d.price)}</span>
+              ${d.originalPrice ? `<span class="deal-price-old">${fmtZar(d.originalPrice)}</span>` : ''}
+            </div>
+            <div class="deal-actions">
+              <button class="btn ${selected ? 'btn-emerald' : 'btn-secondary'} btn-sm" data-toggle-compare="${esc(d.id)}" type="button">
+                ${selected ? 'Added' : '+ Compare'}
+              </button>
+              <a class="btn btn-primary btn-sm" ${transferAttrs(d.url, d.source, meta.name, d.title, d.price)}>Get Deal ↗</a>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function renderCustomCompare() {
+  const area = el('customCompareArea');
+  const deals = state.data?.deals || [];
+  const selected = deals.filter(d => state.selectedIds.has(d.id));
+
+  if (!selected.length) {
+    area.innerHTML = `
+      <div class="empty-state">
+        <h3>Build a manual side-by-side comparison</h3>
+        <p>Open the <strong>All Deals</strong> tab and click <strong>+ Compare</strong> on any 2–4 deals you want to stack up side by side.</p>
+      </div>`;
+    return;
+  }
+
+  selected.sort((a, b) => a.price - b.price);
+  const lowest = selected[0].price;
+
+  area.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+      <strong style="font-size:14px;">Comparing ${selected.length} selected deal${selected.length === 1 ? '' : 's'}</strong>
+      <button class="btn btn-secondary btn-sm" id="clearCustomTopBtn" type="button">Clear all</button>
+    </div>
+    <div class="custom-grid">
+      ${selected.map((d) => {
+        const meta = SOURCE_META[d.source] || { name: d.sourceName, short: '?', color: '#475569' };
+        const diff = Math.round((d.price - lowest) * 100) / 100;
+        const isCheapest = selected.length > 1 && diff === 0;
+        return `
+          <article class="custom-card ${isCheapest ? 'cheapest' : ''}">
+            ${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.title)}" />` : ''}
+            <div class="custom-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span class="pill" style="background:${meta.color};color:#fff">${esc(meta.name)}</span>
+                ${isCheapest ? '<span class="pill pill-conf-exact">Cheapest</span>' : diff > 0 ? `<span class="offer-delta more">+${fmtZar(diff)}</span>` : ''}
+              </div>
+              <h3 style="margin:0;font-size:14px;line-height:1.35;">${esc(d.title)}</h3>
+              <div class="custom-price">${fmtZar(d.price)}</div>
+              <div class="custom-kv"><span>Original value</span><span>${d.originalPrice ? fmtZar(d.originalPrice) : '—'}</span></div>
+              <div class="custom-kv"><span>Discount</span><span>${d.discountPct > 0 ? `${d.discountPct}% off` : '—'}</span></div>
+              <div class="custom-kv"><span>Category</span><span>${esc(d.category)}</span></div>
+              <div class="custom-kv"><span>Location</span><span>${esc(d.location || '—')}</span></div>
+              <div style="margin-top:auto;display:flex;gap:6px;padding-top:8px;">
+                <a class="btn btn-primary btn-sm" style="flex:1" ${transferAttrs(d.url, d.source, meta.name, d.title, d.price)}>Open Deal ↗</a>
+                <button class="btn btn-secondary btn-sm" data-toggle-compare="${esc(d.id)}" type="button">Remove</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  el('clearCustomTopBtn')?.addEventListener('click', () => {
+    state.selectedIds.clear();
+    updateTray();
+    renderAll();
+  });
+}
+
+function updateTray() {
+  const n = state.selectedIds.size;
+  el('tabCustomCount').textContent = n;
+  el('trayCount').textContent = `${n} deal${n === 1 ? '' : 's'} selected`;
+  el('compareTray').classList.toggle('hidden', n === 0 || state.tab === 'custom');
+}
+
+function setActiveNav(target) {
+  document.querySelectorAll('[data-nav]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.nav === target);
+  });
+}
+
+function handleNav(target) {
+  setActiveNav(target);
+  if (target === 'home') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  switchTab(target);
+  el('comparisons')?.scrollIntoView({ behavior: 'smooth' });
+}
+
+document.querySelectorAll('[data-nav]').forEach((btn) => {
+  btn.addEventListener('click', () => handleNav(btn.dataset.nav));
+});
+
+function switchTab(tab) {
+  state.tab = tab;
+  if (tab === 'matches' || tab === 'all') setActiveNav(tab);
+  document.querySelectorAll('.tab').forEach(btn => {
+    const active = btn.dataset.tab === tab;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+  el('viewMatches').classList.toggle('active', tab === 'matches');
+  el('viewAll').classList.toggle('active', tab === 'all');
+  el('viewCustom').classList.toggle('active', tab === 'custom');
+
+  el('controlsBar').classList.toggle('hidden', tab === 'custom');
+  el('siteFilter').classList.toggle('hidden', tab !== 'all');
+  el('minSitesFilter').classList.toggle('hidden', tab !== 'matches');
+  el('viewToggle')?.classList.toggle('hidden', tab !== 'matches');
+
+  updateTray();
+  renderAll();
+}
+
+function setMatchLayout(layout) {
+  state.matchLayout = layout === 'grid' ? 'grid' : 'list';
+  try { localStorage.setItem('dc-match-layout', state.matchLayout); } catch {}
+  document.querySelectorAll('#viewToggle .view-btn').forEach(btn => {
+    const active = btn.dataset.layout === state.matchLayout;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  renderMatches();
+}
+
+function syncCategoryPills() {
+  const current = el('categoryFilter')?.value || 'ALL';
+  const deals = state.data?.deals || [];
+  const matches = state.data?.matches || [];
+  const list = state.tab === 'all' ? deals : matches;
+
+  const counts = { ALL: list.length };
+  for (const item of list) {
+    const c = item.category || 'Other';
+    counts[c] = (counts[c] || 0) + 1;
+  }
+
+  document.querySelectorAll('[data-cat-pill]').forEach((btn) => {
+    const cat = btn.dataset.catPill;
+    btn.classList.toggle('active', cat === current);
+    const label = cat === 'ALL' ? 'All Categories' : cat;
+    const n = counts[cat] || 0;
+    btn.innerHTML = `${esc(label)} <span class="cat-pill-count">${n}</span>`;
+  });
+}
+
+function renderAll() {
+  renderSummary();
+  syncCategoryPills();
+  if (state.tab === 'matches') renderMatches();
+  if (state.tab === 'all') renderAllDeals();
+  if (state.tab === 'custom') renderCustomCompare();
+}
+
+async function loadData() {
+  const res = await fetch('/api/data');
+  state.data = await res.json();
+  state.spotlightIdx = 0;
+  startSpotlightRotation();
+  renderAll();
+}
+
+async function syncLive() {
+  const btn = el('syncBtn');
+  const icon = btn.querySelector('svg');
+  const label = btn.querySelector('span');
+  btn.disabled = true;
+  icon.classList.add('spin');
+  label.textContent = 'Syncing 4 sites…';
+
+  try {
+    const res = await fetch('/api/sync', { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Sync failed');
+    state.data = data;
+    state.spotlightIdx = 0;
+    startSpotlightRotation();
+    showToast(`Synced ${data.stats.totalDeals} deals — found ${data.stats.totalMatches} cross-site matches!`);
+    renderAll();
+  } catch (err) {
+    showToast(`Sync failed: ${err.message}`, 4500);
+  } finally {
+    btn.disabled = false;
+    icon.classList.remove('spin');
+    label.textContent = 'Refresh';
+  }
+}
+
+// Event bindings
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+['searchInput', 'categoryFilter', 'regionFilter', 'siteFilter', 'minSitesFilter', 'sortSelect'].forEach(id => {
+  const node = el(id);
+  node.addEventListener(id === 'searchInput' ? 'input' : 'change', () => {
+    state.allDealsLimit = 48;
+    renderAll();
+  });
+});
+
+el('loadMoreBtn').addEventListener('click', () => {
+  state.allDealsLimit += 48;
+  renderAllDeals();
+});
+
+el('syncBtn').addEventListener('click', syncLive);
+el('footerSyncBtn')?.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  syncLive();
+});
+document.querySelectorAll('[data-footer-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    switchTab(btn.dataset.footerTab);
+    el('comparisons')?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+document.querySelectorAll('[data-cat-pill]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    el('categoryFilter').value = btn.dataset.catPill;
+    state.allDealsLimit = 48;
+    renderAll();
+  });
+});
+
+document.querySelectorAll('[data-footer-cat]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    el('categoryFilter').value = btn.dataset.footerCat;
+    switchTab('matches');
+    el('comparisons')?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+document.querySelectorAll('#viewToggle .view-btn').forEach(btn => {
+  btn.addEventListener('click', () => setMatchLayout(btn.dataset.layout));
+});
+// Initialize toggle state from storage
+setMatchLayout(state.matchLayout);
+
+el('heroAllDealsBtn')?.addEventListener('click', () => {
+  switchTab('all');
+  el('comparisons')?.scrollIntoView({ behavior: 'smooth' });
+});
+el('heroBrowseBtn')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  switchTab('matches');
+  el('comparisons')?.scrollIntoView({ behavior: 'smooth' });
+});
+el('openCustomBtn').addEventListener('click', () => switchTab('custom'));
+el('clearTrayBtn').addEventListener('click', () => {
+  state.selectedIds.clear();
+  updateTray();
+  renderAll();
+});
+
+el('transferCloseBtn')?.addEventListener('click', closeTransferModal);
+el('transferCancelBtn')?.addEventListener('click', closeTransferModal);
+el('transferConfirmBtn')?.addEventListener('click', () => {
+  setTimeout(closeTransferModal, 120);
+});
+el('transferModal')?.addEventListener('click', (e) => {
+  if (e.target === el('transferModal')) closeTransferModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeTransferModal();
+});
+
+document.body.addEventListener('click', (e) => {
+  const sourceBtn = e.target.closest('[data-filter-source]');
+  if (sourceBtn) {
+    const srcId = sourceBtn.dataset.filterSource;
+    const siteSelect = el('siteFilter');
+    if (state.tab === 'all' && siteSelect.value === srcId) {
+      siteSelect.value = 'ALL';
+    } else {
+      siteSelect.value = srcId;
+      switchTab('all');
+    }
+    state.allDealsLimit = 48;
+    renderAll();
+    return;
+  }
+
+  const spotDir = e.target.closest('[data-spot-dir]');
+  if (spotDir) {
+    const pool = getSpotlightPool();
+    if (pool.length > 1) {
+      const delta = Number(spotDir.dataset.spotDir);
+      state.spotlightIdx = (state.spotlightIdx + delta + pool.length) % pool.length;
+      startSpotlightRotation();
+      renderHeroSpotlight(true);
+    }
+    return;
+  }
+
+  const spotDot = e.target.closest('[data-spot-idx]');
+  if (spotDot) {
+    const pool = getSpotlightPool();
+    const idx = Number(spotDot.dataset.spotIdx);
+    if (idx >= 0 && idx < pool.length) {
+      state.spotlightIdx = idx;
+      startSpotlightRotation();
+      renderHeroSpotlight(true);
+    }
+    return;
+  }
+
+  const transferLink = e.target.closest('[data-transfer-url]');
+  if (transferLink && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+    e.preventDefault();
+    openTransferModal({
+      url: transferLink.dataset.transferUrl,
+      source: transferLink.dataset.transferSource,
+      sourceName: transferLink.dataset.transferName,
+      title: transferLink.dataset.transferTitle,
+      price: transferLink.dataset.transferPrice,
+    });
+    return;
+  }
+
+  const btn = e.target.closest('[data-toggle-compare]');
+  if (!btn) return;
+  const id = btn.dataset.toggleCompare;
+  if (state.selectedIds.has(id)) {
+    state.selectedIds.delete(id);
+  } else {
+    if (state.selectedIds.size >= 4) {
+      showToast('You can compare up to 4 deals at once.');
+      return;
+    }
+    state.selectedIds.add(id);
+  }
+  updateTray();
+  renderAll();
+});
+
+updateTopbarHeightVar();
+window.addEventListener('resize', updateTopbarHeightVar);
+
+loadData();
