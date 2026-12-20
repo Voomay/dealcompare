@@ -615,17 +615,25 @@ function setActiveNav(target) {
 }
 
 function handleNav(target) {
-  setActiveNav(target);
   if (target === 'home') {
+    switchTab('matches');
+    setActiveNav('home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
   switchTab(target);
-  el('comparisons')?.scrollIntoView({ behavior: 'smooth' });
+  setActiveNav(target);
+  if (target === 'saved') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    el('comparisons')?.scrollIntoView({ behavior: 'smooth' });
+  }
 }
 
-document.querySelectorAll('[data-nav]').forEach((btn) => {
-  btn.addEventListener('click', () => handleNav(btn.dataset.nav));
+document.body.addEventListener('click', (e) => {
+  const navBtn = e.target.closest('[data-nav]');
+  if (!navBtn) return;
+  handleNav(navBtn.dataset.nav);
 });
 
 function renderSaved() {
@@ -633,17 +641,26 @@ function renderSaved() {
   if (!area) return;
   const savedMatches = (state.data?.matches || []).filter(m => state.favMatches.has(m.id));
   const savedDeals = (state.data?.deals || []).filter(d => state.favDeals.has(d.id));
+  const totalSaved = savedMatches.length + savedDeals.length;
+
+  let html = `
+    <div class="saved-page-header">
+      <div>
+        <h2>Saved Deals &amp; Comparisons</h2>
+        <p class="saved-page-sub">${totalSaved ? `${totalSaved} bookmarked ${totalSaved === 1 ? 'listing' : 'listings'}` : 'Bookmark any deal using the heart icon'}</p>
+      </div>
+      <button class="btn btn-secondary btn-sm" type="button" data-nav="home">← Back to Home</button>
+    </div>
+  `;
 
   if (!savedMatches.length && !savedDeals.length) {
-    area.innerHTML = `
+    area.innerHTML = html + `
       <div class="empty-state">
         <h3>No saved deals yet</h3>
         <p>Tap the heart icon on any deal or comparison to bookmark it here for later.</p>
       </div>`;
     return;
   }
-
-  let html = '';
   if (savedMatches.length) {
     html += `<h3 class="saved-section-title">Saved Comparisons (${savedMatches.length})</h3>`;
     html += `<div class="matches-list is-grid">`;
@@ -741,8 +758,13 @@ function switchTab(tab) {
   el('viewCustom').classList.toggle('active', tab === 'custom');
   el('viewSaved')?.classList.toggle('active', tab === 'saved');
 
-  el('controlsBar').classList.toggle('hidden', tab === 'custom' || tab === 'saved');
-  el('catPillsBar')?.classList.toggle('hidden', tab === 'custom' || tab === 'saved');
+  // Show Saved as a clean dedicated page (hide hero, stats, source strip, filters)
+  const isSavedPage = tab === 'saved';
+  document.querySelector('.hero')?.classList.toggle('hidden', isSavedPage);
+  el('sourceStrip')?.classList.toggle('hidden', isSavedPage);
+  document.querySelector('.kpi-grid')?.classList.toggle('hidden', isSavedPage);
+  el('controlsBar').classList.toggle('hidden', tab === 'custom' || isSavedPage);
+  el('catPillsBar')?.classList.toggle('hidden', tab === 'custom' || isSavedPage);
   el('siteFilter').classList.toggle('hidden', tab !== 'all');
   el('minSitesFilter').classList.toggle('hidden', tab !== 'matches');
   el('viewToggle')?.classList.toggle('hidden', tab !== 'matches');

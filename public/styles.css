@@ -302,17 +302,54 @@ body {
 .hero-underline-svg path {
   stroke-dasharray: 340;
   stroke-dashoffset: 340;
-  animation: drawUnderline 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+  opacity: 0;
+  animation: drawUnderlineLoop 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
-.hero-underline-svg path:nth-child(2) {
-  animation-delay: 0.65s;
-}
-
-@keyframes drawUnderline {
-  to {
-    stroke-dashoffset: 0;
+@keyframes drawUnderlineLoop {
+  0% {
+    stroke-dashoffset: 340;
+    opacity: 0;
   }
+  8% {
+    opacity: 1;
+  }
+  32% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  72% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 340;
+    opacity: 0;
+  }
+}
+
+.saved-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.saved-page-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.saved-page-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-soft);
 }
 
 .nav-saved-link {
