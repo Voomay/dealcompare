@@ -240,6 +240,11 @@ function renderSummary() {
   const savedTotal = state.favMatches.size + state.favDeals.size;
   if (el('tabSavedCount')) el('tabSavedCount').textContent = savedTotal;
   if (el('navSavedCount')) el('navSavedCount').textContent = savedTotal;
+  const mbnBadge = el('mbnSavedCount');
+  if (mbnBadge) {
+    mbnBadge.textContent = savedTotal;
+    mbnBadge.classList.toggle('hidden', savedTotal === 0);
+  }
 
   const strip = el('sourceStrip');
   const activeSite = el('siteFilter')?.value || 'ALL';
@@ -679,6 +684,9 @@ function renderSaved() {
                 </div>`;
             }).join('')}
           </div>
+          <div class="match-reason">
+            <button class="btn btn-secondary btn-sm saved-remove-btn" type="button" data-fav-kind="match" data-fav-id="${esc(m.id)}">Remove from Saved</button>
+          </div>
         </div>
       </article>
     `).join('');
@@ -707,6 +715,7 @@ function renderSaved() {
                 ${d.originalPrice ? `<span class="deal-price-old">${fmtZar(d.originalPrice)}</span>` : ''}
               </div>
               <div class="deal-actions">
+                <button class="btn btn-secondary btn-sm saved-remove-btn" type="button" data-fav-kind="deal" data-fav-id="${esc(d.id)}">Remove</button>
                 <a class="btn btn-primary btn-sm" ${transferAttrs(d.url, d.source, meta.name, d.title, d.price)}>Get Deal ↗</a>
               </div>
             </div>

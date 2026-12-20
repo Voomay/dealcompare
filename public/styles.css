@@ -1721,6 +1721,41 @@ html {
 .empty-state h3 { margin: 0 0 6px; color: var(--text); font-size: 16px; }
 .empty-state p { margin: 0; font-size: 13.5px; }
 
+.mbn-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mbn-badge {
+  position: absolute;
+  top: -5px;
+  right: -10px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+.saved-remove-btn {
+  color: #be123c;
+  border-color: #fecdd3;
+  background: #fff1f2;
+}
+.saved-remove-btn:hover {
+  background: #ffe4e6 !important;
+  border-color: #fda4af;
+}
+
 /* Mobile App Bottom Navigation (hidden on desktop) */
 .mobile-bottom-nav {
   display: none;
@@ -2155,6 +2190,17 @@ html {
     flex-direction: column;
     align-items: center;
     text-align: center;
+  }
+  .hero-title {
+    font-size: clamp(34px, 9.2vw, 44px);
+    line-height: 1.12;
+  }
+  .hero-marker {
+    padding: 0 4px 10px;
+  }
+  .hero-underline-svg {
+    height: 24px;
+    bottom: -6px;
   }
   .hero-eyebrow {
     font-size: 11px;
