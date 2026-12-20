@@ -42,15 +42,72 @@ function siteLogoHtml(meta, sizeClass = '') {
   `;
 }
 
+function loadFavSet(key) {
+  try {
+    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveFavSet(key, set) {
+  try {
+    localStorage.setItem(key, JSON.stringify([...set]));
+  } catch {}
+}
+
+const HEART_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+const SHARE_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
+
 const state = {
   data: null,
   tab: 'matches',
   matchLayout: localStorage.getItem('dc-match-layout') || 'list',
   allDealsLimit: 48,
   selectedIds: new Set(),
+  favMatches: loadFavSet('dc-fav-matches'),
+  favDeals: loadFavSet('dc-fav-deals'),
   spotlightIdx: 0,
   spotlightTimer: null,
+  sharedTargetId: null,
 };
+
+function cornerActionsHtml(kind, id, title = '', priceText = '') {
+  const isFav = kind === 'match' ? state.favMatches.has(id) : state.favDeals.has(id);
+  return `
+    <div class="card-corner-actions">
+      <button class="card-icon-btn ${isFav ? 'is-fav' : ''}" type="button" data-fav-kind="${kind}" data-fav-id="${esc(id)}" title="${isFav ? 'Remove from saved' : 'Save deal'}" aria-label="${isFav ? 'Remove from saved' : 'Save deal'}" aria-pressed="${isFav}">
+        ${HEART_SVG}
+      </button>
+      <button class="card-icon-btn" type="button" data-share-kind="${kind}" data-share-id="${esc(id)}" data-share-title="${esc(title)}" data-share-price="${esc(priceText)}" title="Share deal" aria-label="Share deal">
+        ${SHARE_SVG}
+      </button>
+    </div>
+  `;
+}
+
+async function shareDeal(kind, id, title, priceText) {
+  const param = kind === 'match' ? `deal=${encodeURIComponent(id)}` : `item=${encodeURIComponent(id)}`;
+  const shareUrl = `${window.location.origin}${window.location.pathname}?${param}`;
+  const shareText = priceText ? `${title} — ${priceText} on DealCompare SA` : `${title} on DealCompare SA`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'DealCompare SA', text: shareText, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    showToast('Deal link copied — paste it to share!');
+  } catch {
+    showToast(shareUrl, 5000);
+  }
+}
 
 const el = (id) => document.getElementById(id);
 
@@ -172,6 +229,7 @@ function renderSummary() {
   el('tabMatchesCount').textContent = (d.matches || []).length;
   el('tabAllCount').textContent = (d.deals || []).length;
   el('tabCustomCount').textContent = state.selectedIds.size;
+  if (el('tabSavedCount')) el('tabSavedCount').textContent = state.favMatches.size + state.favDeals.size;
 
   const strip = el('sourceStrip');
   const activeSite = el('siteFilter')?.value || 'ALL';
@@ -335,7 +393,7 @@ function renderMatches() {
     }).join('');
 
     return `
-      <article class="match-card" ${stackStyle}>
+      <article class="match-card" id="match-card-${esc(m.id)}" ${stackStyle}>
         <div class="match-media">
           ${m.image
             ? `<img src="${esc(m.image)}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()" />`
@@ -346,6 +404,7 @@ function renderMatches() {
             <span class="pill pill-dark">${m.siteCount} sites</span>
             <span class="pill ${confClass}">${esc(m.confidence)} ${m.matchScore}%</span>
           </div>
+          ${cornerActionsHtml('match', m.id, m.title, `from ${fmtZar(m.lowestPrice)}`)}
         </div>
         <div class="match-body">
           ${isStacked ? `
@@ -438,12 +497,13 @@ function renderAllDeals() {
     const meta = SOURCE_META[d.source] || { name: d.sourceName, color: '#475569' };
     const selected = state.selectedIds.has(d.id);
     return `
-      <article class="deal-card">
+      <article class="deal-card" id="deal-card-${esc(d.id)}">
         <div class="deal-img-wrap">
           ${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.title)}" loading="lazy" onerror="this.remove()" />` : ''}
           <span class="deal-source-logo" title="${esc(meta.name)}">
             ${siteLogoHtml(meta, 'deal-badge')}
           </span>
+          ${cornerActionsHtml('deal', d.id, d.title, fmtZar(d.price))}
           ${d.discountPct > 0 ? `<span class="deal-disc-tag">-${d.discountPct}%</span>` : ''}
         </div>
         <div class="deal-body">
@@ -553,9 +613,105 @@ document.querySelectorAll('[data-nav]').forEach((btn) => {
   btn.addEventListener('click', () => handleNav(btn.dataset.nav));
 });
 
+function renderSaved() {
+  const area = el('savedArea');
+  if (!area) return;
+  const savedMatches = (state.data?.matches || []).filter(m => state.favMatches.has(m.id));
+  const savedDeals = (state.data?.deals || []).filter(d => state.favDeals.has(d.id));
+
+  if (!savedMatches.length && !savedDeals.length) {
+    area.innerHTML = `
+      <div class="empty-state">
+        <h3>No saved deals yet</h3>
+        <p>Tap the heart icon on any deal or comparison to bookmark it here for later.</p>
+      </div>`;
+    return;
+  }
+
+  let html = '';
+  if (savedMatches.length) {
+    html += `<h3 class="saved-section-title">Saved Comparisons (${savedMatches.length})</h3>`;
+    html += `<div class="matches-list is-grid">`;
+    html += savedMatches.map(m => `
+      <article class="match-card" id="saved-match-${esc(m.id)}">
+        <div class="match-media">
+          ${m.image ? `<img src="${esc(m.image)}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()" />` : ''}
+          <div class="match-media-badges">
+            <span class="pill pill-dark">${m.siteCount} sites</span>
+          </div>
+          ${cornerActionsHtml('match', m.id, m.title, `from ${fmtZar(m.lowestPrice)}`)}
+        </div>
+        <div class="match-body">
+          <div class="match-head">
+            <div style="min-width:0">
+              <h2 class="match-title">${esc(m.title)}</h2>
+              <div class="match-meta">
+                <span class="pill pill-cat">${esc(m.category)}</span>
+                ${m.variation ? `<span class="pill pill-var">${esc(m.variation)}</span>` : ''}
+              </div>
+            </div>
+            <div class="savings-box ${m.savingsAmount > 0 ? '' : 'same'}">
+              <div class="savings-label">${m.savingsAmount > 0 ? `Save on ${esc(m.cheapestSourceName)}` : 'Price spread'}</div>
+              <div class="savings-amount">${m.savingsAmount > 0 ? `${fmtZar(m.savingsAmount)} (${m.savingsPct}%)` : 'Identical'}</div>
+            </div>
+          </div>
+          <div class="offers-list">
+            ${m.offers.map(o => {
+              const meta = SOURCE_META[o.source] || { name: o.sourceName, short: '?', color: '#475569' };
+              const diff = Math.round((o.price - m.lowestPrice) * 100) / 100;
+              const isCheapest = diff === 0 && m.savingsAmount > 0;
+              return `
+                <div class="offer-row ${isCheapest ? 'cheapest' : ''}">
+                  <div class="offer-site">${siteLogoHtml(meta)}<span class="offer-site-name">${esc(meta.name)}</span></div>
+                  <div class="offer-price-col"><span class="offer-price">${fmtZar(o.price)}</span>${o.originalPrice ? `<span class="offer-orig">${fmtZar(o.originalPrice)}</span>` : ''}</div>
+                  <span class="offer-delta ${isCheapest ? 'best' : diff > 0 ? 'more' : 'equal'}">${isCheapest ? 'Cheapest' : diff > 0 ? `+${fmtZar(diff)}` : 'Same price'}</span>
+                  <a class="btn btn-secondary btn-sm" ${transferAttrs(o.url, o.source, meta.name, o.title || m.title, o.price)}>Get Deal ↗</a>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </article>
+    `).join('');
+    html += `</div>`;
+  }
+
+  if (savedDeals.length) {
+    html += `<h3 class="saved-section-title">Saved Deals (${savedDeals.length})</h3>`;
+    html += `<div class="deals-grid">`;
+    html += savedDeals.map(d => {
+      const meta = SOURCE_META[d.source] || { name: d.sourceName, color: '#475569' };
+      return `
+        <article class="deal-card">
+          <div class="deal-img-wrap">
+            ${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.title)}" loading="lazy" onerror="this.remove()" />` : ''}
+            <span class="deal-source-logo" title="${esc(meta.name)}">${siteLogoHtml(meta, 'deal-badge')}</span>
+            ${cornerActionsHtml('deal', d.id, d.title, fmtZar(d.price))}
+            ${d.discountPct > 0 ? `<span class="deal-disc-tag">-${d.discountPct}%</span>` : ''}
+          </div>
+          <div class="deal-body">
+            <h3 class="deal-title">${esc(d.title)}</h3>
+            <div class="deal-meta">${esc(d.category)}${d.location ? ` · ${esc(d.location)}` : ''}</div>
+            <div class="deal-footer">
+              <div>
+                <span class="deal-price-main">${fmtZar(d.price)}</span>
+                ${d.originalPrice ? `<span class="deal-price-old">${fmtZar(d.originalPrice)}</span>` : ''}
+              </div>
+              <div class="deal-actions">
+                <a class="btn btn-primary btn-sm" ${transferAttrs(d.url, d.source, meta.name, d.title, d.price)}>Get Deal ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>`;
+    }).join('');
+    html += `</div>`;
+  }
+
+  area.innerHTML = html;
+}
+
 function switchTab(tab) {
   state.tab = tab;
-  if (tab === 'matches' || tab === 'all') setActiveNav(tab);
+  if (tab === 'matches' || tab === 'all' || tab === 'saved') setActiveNav(tab);
   document.querySelectorAll('.tab').forEach(btn => {
     const active = btn.dataset.tab === tab;
     btn.classList.toggle('active', active);
@@ -564,8 +720,10 @@ function switchTab(tab) {
   el('viewMatches').classList.toggle('active', tab === 'matches');
   el('viewAll').classList.toggle('active', tab === 'all');
   el('viewCustom').classList.toggle('active', tab === 'custom');
+  el('viewSaved')?.classList.toggle('active', tab === 'saved');
 
-  el('controlsBar').classList.toggle('hidden', tab === 'custom');
+  el('controlsBar').classList.toggle('hidden', tab === 'custom' || tab === 'saved');
+  el('catPillsBar')?.classList.toggle('hidden', tab === 'custom' || tab === 'saved');
   el('siteFilter').classList.toggle('hidden', tab !== 'all');
   el('minSitesFilter').classList.toggle('hidden', tab !== 'matches');
   el('viewToggle')?.classList.toggle('hidden', tab !== 'matches');
@@ -612,6 +770,50 @@ function renderAll() {
   if (state.tab === 'matches') renderMatches();
   if (state.tab === 'all') renderAllDeals();
   if (state.tab === 'custom') renderCustomCompare();
+  if (state.tab === 'saved') renderSaved();
+}
+
+function handleSharedUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const matchId = params.get('deal');
+  const itemId = params.get('item');
+  if (!matchId && !itemId) return;
+
+  if (matchId) {
+    const exists = (state.data?.matches || []).some(m => m.id === matchId);
+    if (!exists) return;
+    switchTab('matches');
+    setTimeout(() => {
+      const node = el(`match-card-${matchId}`);
+      if (node) {
+        node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        node.classList.add('is-shared-focus');
+        setTimeout(() => node.classList.remove('is-shared-focus'), 3500);
+      }
+    }, 180);
+  } else if (itemId) {
+    const all = state.data?.deals || [];
+    const idx = all.findIndex(d => d.id === itemId);
+    if (idx < 0) return;
+    // Reset sort/filters so the shared item is guaranteed visible
+    el('categoryFilter').value = 'ALL';
+    el('regionFilter').value = 'ALL';
+    el('siteFilter').value = 'ALL';
+    el('searchInput').value = '';
+    // Ensure enough cards are expanded (find by default discount sort)
+    const sorted = [...all].sort((a, b) => (b.discountPct || 0) - (a.discountPct || 0));
+    const sIdx = sorted.findIndex(d => d.id === itemId);
+    if (sIdx >= state.allDealsLimit) state.allDealsLimit = sIdx + 12;
+    switchTab('all');
+    setTimeout(() => {
+      const node = el(`deal-card-${itemId}`);
+      if (node) {
+        node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        node.classList.add('is-shared-focus');
+        setTimeout(() => node.classList.remove('is-shared-focus'), 3500);
+      }
+    }, 180);
+  }
 }
 
 async function loadData() {
@@ -620,6 +822,7 @@ async function loadData() {
   state.spotlightIdx = 0;
   startSpotlightRotation();
   renderAll();
+  handleSharedUrl();
 }
 
 async function syncLive() {
@@ -727,6 +930,39 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.body.addEventListener('click', (e) => {
+  const favBtn = e.target.closest('[data-fav-id]');
+  if (favBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    const kind = favBtn.dataset.favKind;
+    const id = favBtn.dataset.favId;
+    const set = kind === 'match' ? state.favMatches : state.favDeals;
+    const key = kind === 'match' ? 'dc-fav-matches' : 'dc-fav-deals';
+    if (set.has(id)) {
+      set.delete(id);
+      showToast('Removed from saved');
+    } else {
+      set.add(id);
+      showToast('Saved to Favorites ♥');
+    }
+    saveFavSet(key, set);
+    renderAll();
+    return;
+  }
+
+  const shareBtn = e.target.closest('[data-share-id]');
+  if (shareBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    shareDeal(
+      shareBtn.dataset.shareKind,
+      shareBtn.dataset.shareId,
+      shareBtn.dataset.shareTitle,
+      shareBtn.dataset.sharePrice
+    );
+    return;
+  }
+
   const sourceBtn = e.target.closest('[data-filter-source]');
   if (sourceBtn) {
     const srcId = sourceBtn.dataset.filterSource;

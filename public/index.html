@@ -68,6 +68,9 @@
           <span>Live price check across 4 SA deal sites</span>
         </div>
         <h2 class="hero-title">Same deal. Different price.<br /><span class="hero-highlight">Stop overpaying.</span></h2>
+        <div class="hero-stamp-wrap" aria-hidden="true">
+          <span class="hero-stamp">STOP OVERPAYING</span>
+        </div>
         <p class="hero-desc">
           We index vouchers from <strong>Daddy's Deals</strong>, <strong>Hyperli</strong>, <strong>WikiDeals</strong>, and <strong>FOMO SA</strong> to catch identical experiences and highlight the cheapest site in seconds.
         </p>
@@ -139,6 +142,9 @@
       </button>
       <button class="tab" role="tab" aria-selected="false" data-tab="custom">
         Compare Side-by-Side <span class="tab-badge" id="tabCustomCount">0</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="saved">
+        Saved <span class="tab-badge" id="tabSavedCount">0</span>
       </button>
     </nav>
 
@@ -226,6 +232,11 @@
     <!-- View: Custom Compare -->
     <section id="viewCustom" class="view">
       <div id="customCompareArea"></div>
+    </section>
+
+    <!-- View: Saved / Favorites -->
+    <section id="viewSaved" class="view">
+      <div id="savedArea"></div>
     </section>
   </main>
 
@@ -325,6 +336,12 @@
         <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
       </svg>
       <span>All Deals</span>
+    </button>
+    <button class="mbn-item" type="button" data-nav="saved">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+      <span>Saved</span>
     </button>
   </nav>
 
