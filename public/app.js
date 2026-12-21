@@ -230,7 +230,7 @@ function renderSummary() {
   // Hero stats
   if (el('heroDealsCount')) el('heroDealsCount').textContent = (s.totalDeals || 0).toLocaleString('en-ZA');
   if (el('heroMatchesCount')) el('heroMatchesCount').textContent = (s.totalMatches || 0).toLocaleString('en-ZA');
-  if (el('heroMaxSave')) el('heroMaxSave').textContent = s.maxSavingsAmount ? fmtZar(s.maxSavingsAmount) : 'R0';
+  if (el('heroMaxSave')) el('heroMaxSave').textContent = 'R1 500';
   if (el('footerStatsText')) el('footerStatsText').textContent = `${(s.totalDeals || 0).toLocaleString('en-ZA')} deals · ${s.totalMatches || 0} cross-site matches`;
   renderHeroSpotlight();
 
