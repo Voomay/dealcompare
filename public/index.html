@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="My City Deals" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <title>My City Deals — Compare Daddy's Deals, Hyperli, WikiDeals &amp; FOMO SA</title>
   <meta name="description" content="Compare exact same-vendor voucher prices across Daddy's Deals, Hyperli, WikiDeals, and FOMO SA. Find the cheapest Cape Town, Johannesburg, Durban, and Pretoria deals in seconds." />
   <meta name="keywords" content="South Africa deals comparison, Daddy's Deals vs Hyperli, WikiDeals, FOMO SA, Cape Town vouchers, Johannesburg deals, Durban spa deals, Pretoria accommodation specials, My City Deals" />
@@ -448,6 +453,48 @@
     </div>
   </div>
 
+  <!-- PWA Install Banner (Android, iOS & Desktop) -->
+  <aside class="pwa-banner hidden" id="pwaBanner" role="dialog" aria-label="Install My City Deals app">
+    <img class="pwa-banner-icon" src="/icons/icon-192.png" alt="My City Deals icon" width="44" height="44" />
+    <div class="pwa-banner-copy">
+      <strong>Get My City Deals on your phone</strong>
+      <span id="pwaBannerSub">Compare awesome deals across 4 SA sites in one tap.</span>
+    </div>
+    <div class="pwa-banner-actions">
+      <button class="btn btn-emerald btn-sm" id="pwaInstallBtn" type="button">Install App</button>
+      <button class="pwa-dismiss-btn" id="pwaDismissBtn" type="button" aria-label="Dismiss install prompt">✕</button>
+    </div>
+  </aside>
+
+  <!-- iOS Safari Install Guide Modal -->
+  <div class="pwa-modal-backdrop hidden" id="iosInstallModal" role="dialog" aria-modal="true" aria-labelledby="iosModalTitle">
+    <div class="pwa-modal">
+      <button class="pwa-modal-close" id="iosModalClose" type="button" aria-label="Close">✕</button>
+      <div class="pwa-modal-head">
+        <img src="/icons/icon-192.png" alt="My City Deals" width="52" height="52" />
+        <div>
+          <h3 id="iosModalTitle">Install My City Deals</h3>
+          <p>Add to your iPhone or iPad Home Screen</p>
+        </div>
+      </div>
+      <ol class="pwa-steps">
+        <li>
+          <span class="pwa-step-num">1</span>
+          <span>Tap the <strong>Share</strong> icon in Safari (square with an arrow pointing up).</span>
+        </li>
+        <li>
+          <span class="pwa-step-num">2</span>
+          <span>Scroll down and tap <strong>Add to Home Screen</strong>.</span>
+        </li>
+        <li>
+          <span class="pwa-step-num">3</span>
+          <span>Tap <strong>Add</strong> — compare awesome deals anytime with one tap!</span>
+        </li>
+      </ol>
+      <button class="btn btn-emerald" id="iosModalDone" type="button" style="width:100%">Got it</button>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
@@ -488,6 +535,7 @@
           <li><button type="button" class="footer-link-btn" data-footer-tab="all">Explore All Deals</button></li>
           <li><button type="button" class="footer-link-btn" data-footer-tab="custom">Compare Side-by-Side</button></li>
           <li><button type="button" class="footer-link-btn" id="footerSyncBtn">Refresh Live Deals</button></li>
+          <li><button type="button" class="footer-link-btn footer-install-link" id="footerInstallBtn">Install App (iOS &amp; Android)</button></li>
         </ul>
       </div>
 

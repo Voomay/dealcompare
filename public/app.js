@@ -1168,3 +1168,120 @@ function applyUrlParams() {
 
 applyUrlParams();
 loadData();
+
+// ─── PWA Installer (Android, iOS & Desktop) ────────────────────────────────
+(function initPwa() {
+  const banner = el('pwaBanner');
+  const bannerSub = el('pwaBannerSub');
+  const installBtn = el('pwaInstallBtn');
+  const dismissBtn = el('pwaDismissBtn');
+  const footerInstallBtn = el('footerInstallBtn');
+  const iosModal = el('iosInstallModal');
+  const iosClose = el('iosModalClose');
+  const iosDone = el('iosModalDone');
+
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  const isIos = () =>
+    /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !window.MSStream;
+
+  const DISMISS_KEY = 'mcd-pwa-dismissed-at';
+  const wasRecentlyDismissed = () => {
+    try {
+      const ts = Number(localStorage.getItem(DISMISS_KEY) || 0);
+      return ts && Date.now() - ts < 3 * 24 * 60 * 60 * 1000; // 3 days
+    } catch {
+      return false;
+    }
+  };
+
+  let deferredPrompt = null;
+
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+
+  function showBanner(subText) {
+    if (!banner || isStandalone()) return;
+    if (subText && bannerSub) bannerSub.textContent = subText;
+    banner.classList.remove('hidden');
+  }
+
+  function hideBanner() {
+    banner?.classList.add('hidden');
+  }
+
+  function openIosModal() {
+    iosModal?.classList.remove('hidden');
+  }
+
+  function closeIosModal() {
+    iosModal?.classList.add('hidden');
+  }
+
+  async function triggerInstall() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      hideBanner();
+      if (outcome === 'accepted') {
+        showToast('My City Deals installed! Enjoy faster deal comparisons.');
+      }
+      return;
+    }
+    if (isIos()) {
+      openIosModal();
+      return;
+    }
+    // Desktop / other browsers fallback instruction
+    showToast('Open your browser menu (⋮) and choose "Install app" or "Add to Home screen".', 4800);
+  }
+
+  // Android / Chrome / Edge native install event
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!isStandalone() && !wasRecentlyDismissed()) {
+      setTimeout(() => showBanner('Install for faster access to live SA deal comparisons.'), 2500);
+    }
+  });
+
+  // Hide banner once app is installed
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    hideBanner();
+    footerInstallBtn?.classList.add('hidden');
+    showToast('My City Deals added to your device!');
+  });
+
+  // iOS Safari friendly prompt (no beforeinstallprompt event on iOS)
+  if (isIos() && !isStandalone() && !wasRecentlyDismissed()) {
+    setTimeout(() => showBanner('Tap Install App for quick Home Screen access on iPhone.'), 3000);
+  }
+
+  // Hide footer install link if already running as installed app
+  if (isStandalone()) {
+    footerInstallBtn?.classList.add('hidden');
+  }
+
+  installBtn?.addEventListener('click', triggerInstall);
+  footerInstallBtn?.addEventListener('click', triggerInstall);
+  dismissBtn?.addEventListener('click', () => {
+    hideBanner();
+    try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch {}
+  });
+  iosClose?.addEventListener('click', closeIosModal);
+  iosDone?.addEventListener('click', () => {
+    closeIosModal();
+    hideBanner();
+    try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch {}
+  });
+  iosModal?.addEventListener('click', (e) => {
+    if (e.target === iosModal) closeIosModal();
+  });
+})();

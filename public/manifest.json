@@ -1,0 +1,47 @@
+{
+  "name": "My City Deals",
+  "short_name": "MyCityDeals",
+  "description": "Compare exact same-vendor deals across Daddy's Deals, Hyperli, WikiDeals & FOMO SA. Stop overpaying for vouchers!",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1220",
+  "theme_color": "#0f172a",
+  "lang": "en-ZA",
+  "categories": ["shopping", "lifestyle", "travel"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Price Comparisons",
+      "short_name": "Compare",
+      "url": "/?tab=matches",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "All Deals",
+      "short_name": "All Deals",
+      "url": "/?tab=all",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
