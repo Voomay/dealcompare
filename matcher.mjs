@@ -39,6 +39,73 @@ const STOPWORDS = new Set([
   'boksburg', 'benoni', 'randburg', 'roodepoort', 'fourways', 'rosebank', 'bedfordview',
   'kempton', 'park', 'umhlanga', 'ballito', 'hillcrest', 'port', 'elizabeth', 'gqeberha',
   'east', 'london', 'bloemfontein', 'nelspruit', 'mbombela', 'polokwane', 'online',
+  // Generic service / industry words that cause false cross-vendor matches
+  'beauty', 'wellness', 'aesthetics', 'aesthetic', 'skin', 'skincare', 'care', 'health',
+  'healthy', 'therapy', 'therapies', 'therapist', 'healing', 'serenity', 'tranquil',
+  'tranquility', 'haven', 'retreat', 'sanctuary', 'oasis', 'bliss', 'glow', 'pure',
+  'divine', 'royal', 'golden', 'diamond', 'silver', 'pearl', 'velvet', 'crystal',
+  'natural', 'organic', 'essential', 'signature', 'classic', 'deluxe', 'executive',
+  'superior', 'standard', 'premium', 'vip', 'elite', 'pro', 'express', 'mega', 'super',
+  'eco', 'urban', 'zen', 'soul', 'mind', 'life', 'style', 'lifestyle', 'living',
+  'quad', 'bike', 'bikes', 'biking', 'buggy', 'dune', 'dunes', 'bashing', 'guided',
+  'ride', 'rides', 'riding', 'trail', 'trails', 'safari', 'drive', 'drives', 'offroad',
+  'off', 'road', 'mountain', 'mountains', 'forest', 'waterfall', 'waterfalls', 'river',
+  'teeth', 'tooth', 'whitening', 'dental', 'smile', 'zoom', 'laser', 'ipl', 'led',
+  'eyelash', 'eyelashes', 'lash', 'lashes', 'extension', 'extensions', 'volume', 'hybrid',
+  'russian', 'tint', 'tinting', 'lift', 'lifting', 'lamination', 'microblading', 'nano',
+  'semi', 'permanent', 'makeup', 'make', 'eyebrow', 'eyebrows', 'lip', 'lips', 'liner',
+  'chemical', 'peel', 'peels', 'aha', 'tca', 'glycolic', 'salicylic', 'dermaplaning',
+  'microneedling', 'dermapen', 'hydrofacial', 'hydrafacial', 'oxygen', 'anti', 'aging',
+  'ageing', 'collagen', 'rejuvenation', 'rejuvenating', 'radio', 'frequency', 'rf',
+  'fat', 'freeze', 'freezing', 'cryo', 'cryolipolysis', 'slimming', 'cellulite',
+  'cavitation', 'lipo', 'detox', 'lymphatic', 'drainage', 'reflexology', 'pressure',
+  'brazilian', 'cacau', 'keratin', 'wash', 'blow', 'blowdry', 'dry', 'flat', 'iron',
+  'silk', 'press', 'trim', 'restyle', 'highlights', 'balayage', 'ombre', 'root', 'roots',
+  'colour', 'color', 'toner', 'mask', 'argan', 'oil', 'botox', 'repair', 'gloss',
+  'acrylic', 'poly', 'sculpt', 'overlay', 'soak', 'buff', 'shine', 'french', 'ombre',
+  'bikini', 'hollywood', 'underarm', 'underarms', 'leg', 'legs', 'arm', 'arms', 'chest',
+  'waxing', 'threading', 'shaping', 'removal', 'session', 'area', 'areas',
+  'japanese', 'headspa', 'scalp', 'trend', 'trending', 'viral', 'latest', 'new',
+  'shark', 'cage', 'diving', 'dive', 'snorkel', 'snorkelling', 'snorkeling', 'whale',
+  'cruise', 'boat', 'yacht', 'catamaran', 'sunset', 'harbour', 'harbor', 'bay',
+  'shooting', 'range', 'firearm', 'gun', 'pistol', 'rounds', 'archery', 'paintball',
+  'kart', 'karting', 'bowling', 'escape', 'room', 'virtual', 'reality', 'horse', 'horseback',
+  'zip', 'zipline', 'line', 'kayak', 'kayaking', 'paddle', 'sup', 'surf', 'surfing',
+  'airstream', 'themed', 'wood', 'fired', 'woodfired', 'hot', 'tub', 'hottub', 'heated',
+  'private', 'shared', 'midweek', 'weekend', 'weekday', 'couple', 'solo', 'single',
+  'double', 'twin', 'family', 'king', 'queen', 'bed', 'breakfast', 'incl', 'included',
+  'including', 'choice', 'valid', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun',
+  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+  'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september',
+  'october', 'november', 'december', 'summer', 'winter', 'spring', 'autumn',
+  'house', 'empire', 'hub', 'spot', 'place', 'bar', 'corner', 'room', 'loft', 'den',
+  'world', 'zone', 'land', 'co', 'sa', 'za', 'pty', 'ltd', 'inc', 'est', 'shop', 'store',
+  'nails', 'nail', 'hair', 'face', 'skin', 'body', 'feet', 'hands', 'hand', 'feet',
+  'massage', 'massages', 'facial', 'facials', 'scrubs', 'wraps', 'manicures', 'pedicures',
+  'brunch', 'dinner', 'lunch', 'tasting', 'pairing', 'courses', 'course', 'buffet',
+  'voucher', 'deal', 'special', 'promo', 'exclusive', 'limited', 'edition', 'gift',
+  'minute', 'minutes', 'hour', 'hours', 'night', 'nights', 'day', 'days', 'month', 'months',
+  'min', 'mins', 'hr', 'hrs', 'pax', 'ppl', 'per', 'for', 'and', 'with', 'the',
+  'plattekloof', 'brackenfell', 'parow', 'goodwood', 'kenilworth', 'rondebosch',
+  'tokai', 'fishhoek', 'wynberg', 'retreat', 'pinelands', 'athlone', 'mitchells',
+  'plain', 'khayelitsha', 'kuilsriver', 'brackenfell', 'kraaifontein', 'gordons',
+  'strand', 'somerset', 'stellenbosch', 'franschhoek', 'paarl', 'wellington',
+  'malmesbury', 'tulbagh', 'ceres', 'worcester', 'robertson', 'swellendam',
+  'bredasdorp', 'caledon', 'hermanus', 'gansbaai', 'stanford', 'mossel', 'george',
+  'knysna', 'plett', 'plettenberg', 'oudtshoorn', 'beaufort', 'lutzville', 'vredenburg',
+  'saldanha', 'langebaan', 'st', 'helena', 'paternoster', 'yzerfontein', 'darling',
+  'jacobsbaai', 'velddrif', 'lamberts', 'elgin', 'grabouw', 'botrivier', 'overberg',
+  'soweto', 'alexandra', 'bryanston', 'rivonia', 'sunninghill', 'woodmead', 'kyalami',
+  'waterfall', 'muldersdrift', 'krugersdorp', 'magaliesburg', 'hartbeespoort', 'brits',
+  'benoni', 'boksburg', 'brakpan', 'springs', 'germiston', 'edenvale', 'alberton',
+  'vereeniging', 'vanderbijlpark', 'potchefstroom', 'rustenburg', 'witbank', 'emalahleni',
+  'hatfield', 'menlyn', 'brooklyn', 'waterkloof', 'irene', 'lyttelton', 'silverlakes',
+  'montana', 'garsfontein', 'faerie', 'glen', 'akasia', 'wonderboom', 'soshanguve',
+  'umhlanga', 'uMhlanga', 'ballito', 'hillcrest', 'westville', 'pinetown', 'kloof',
+  'morningside', 'berea', 'amanzimtoti', 'margate', 'shelly', 'beach', 'scottburgh',
+  'pietermaritzburg', 'howick', 'midlands', 'drakensberg', 'dullstroom', 'hazyview',
+  'hoedspruit', 'white', 'sabie', 'graskop', 'pilgrims', 'rest', 'waterberg',
+  'vaal', 'dam', 'gqeberha', 'jeffreys', 'st', 'francis', 'addo', 'makhanda',
 ]);
 
 // Tokens that are *distinctive* venue/product identifiers when stripped lightly
@@ -237,8 +304,17 @@ export function computeMatchScore(a, b) {
   const sharedBrand = brandA.filter(t => brandB.includes(t));
   const sharedVendor = vendorA.filter(t => vendorB.includes(t));
 
-  // Need at least one strong distinctive word shared
-  if (sharedBrand.length === 0 && sharedVendor.length === 0) {
+  // STRICT SAME-VENDOR RULE:
+  // Either at least 2 distinctive brand/venue words match,
+  // OR a rare distinctive word (>= 7 chars) matches in BOTH vendor fields,
+  // OR both have a single identical vendor token (>= 5 chars).
+  const hasStrongBrand = sharedBrand.length >= 2;
+  const hasRareVendor = sharedVendor.some(t => t.length >= 7);
+  const hasExactVendorMatch =
+    sharedVendor.length >= 2 ||
+    (sharedVendor.length === 1 && vendorA.length === 1 && vendorB.length === 1 && sharedVendor[0].length >= 5);
+
+  if (!hasStrongBrand && !hasRareVendor && !hasExactVendorMatch) {
     return { score: 0, reason: '' };
   }
 
@@ -287,35 +363,31 @@ export function computeMatchScore(a, b) {
     }
   }
 
-  let penalty = 0;
-  if (a.category !== 'Other' && b.category !== 'Other' && a.category !== b.category) penalty += 0.22;
-
-  // Compute weighted score
-  let score =
-    sharedBrand.length * 0.16 +
-    brandJaccard * 0.28 +
-    contentJaccard * 0.24 +
-    vendorOverlap * 0.26 +
-    bgOverlap * 0.22 -
-    penalty;
-
-  // Bonus for very close prices (classic same-deal signal!)
-  if (ratio <= 1.25) score += 0.08;
-  else if (ratio <= 1.5) score += 0.04;
-
-  // Require stronger evidence if only 1 shared brand token
-  if (sharedBrand.length === 1 && sharedVendor.length === 0 && (contentJaccard < 0.25 || sharedBrand[0].length < 5)) {
+  // Require category match when both are known
+  if (a.category !== 'Other' && b.category !== 'Other' && a.category !== b.category) {
     return { score: 0, reason: '' };
   }
 
-  // Extra guard: need at least 2 shared content words total
+  // Compute weighted score
+  let score =
+    Math.min(sharedBrand.length, 4) * 0.14 +
+    brandJaccard * 0.28 +
+    contentJaccard * 0.22 +
+    vendorOverlap * 0.28 +
+    bgOverlap * 0.20;
+
+  // Bonus for very close prices (classic same-deal signal!)
+  if (ratio <= 1.2) score += 0.08;
+  else if (ratio <= 1.45) score += 0.04;
+
+  // Extra guard: need at least 3 shared content words overall OR exact vendor match
   const sharedContent = contentA.filter(t => contentB.includes(t));
-  if (sharedContent.length < 2) return { score: 0, reason: '' };
+  if (sharedContent.length < 3 && !hasExactVendorMatch) return { score: 0, reason: '' };
 
   score = Math.min(0.99, Math.max(0, score));
   const reasonParts = [];
-  if (sharedVendor.length) reasonParts.push(`Vendor: ${sharedVendor.slice(0, 3).join(', ')}`);
-  else if (sharedBrand.length) reasonParts.push(`Matched: ${sharedBrand.slice(0, 4).join(', ')}`);
+  if (sharedVendor.length) reasonParts.push(`Same vendor: ${sharedVendor.slice(0, 3).join(' ')}`);
+  else if (sharedBrand.length) reasonParts.push(`Venue match: ${sharedBrand.slice(0, 3).join(' ')}`);
   if (ratio <= 1.25) reasonParts.push(`price within ${Math.round((ratio - 1) * 100)}%`);
 
   return { score, reason: reasonParts.join(' · ') };
@@ -343,7 +415,7 @@ export function matchDeals(rawDeals) {
   });
 
   // Build candidate edges between different sources
-  const THRESHOLD = 0.46;
+  const THRESHOLD = 0.62;
   const edges = [];
 
   for (let i = 0; i < deals.length; i++) {

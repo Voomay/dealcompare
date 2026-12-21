@@ -1141,4 +1141,30 @@ document.body.addEventListener('click', (e) => {
 updateTopbarHeightVar();
 window.addEventListener('resize', updateTopbarHeightVar);
 
+function applyUrlParams() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('q');
+    const cat = params.get('cat');
+    const region = params.get('region');
+    const site = params.get('site');
+    const tab = params.get('tab');
+
+    if (q && el('searchInput')) el('searchInput').value = q;
+    if (cat && el('categoryFilter') && [...el('categoryFilter').options].some(o => o.value === cat)) {
+      el('categoryFilter').value = cat;
+    }
+    if (region && el('regionFilter') && [...el('regionFilter').options].some(o => o.value === region)) {
+      el('regionFilter').value = region;
+    }
+    if (site && el('siteFilter') && [...el('siteFilter').options].some(o => o.value === site)) {
+      el('siteFilter').value = site;
+    }
+    if (tab && ['matches', 'all', 'custom'].includes(tab)) {
+      switchTab(tab);
+    }
+  } catch {}
+}
+
+applyUrlParams();
 loadData();
