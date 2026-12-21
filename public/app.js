@@ -452,6 +452,55 @@ function renderMatches() {
   if (state.matchLayout === 'list' && filtered.length >= 2) {
     const topFive = filtered.slice(0, 5);
     const rest = filtered.slice(5);
+
+    const CAT_ORDER = [
+      { key: 'Accommodation', label: 'Accommodation & Travel' },
+      { key: 'Spa & Beauty', label: 'Spa & Beauty' },
+      { key: 'Food & Drink', label: 'Food & Drink' },
+      { key: 'Activities & Lifestyle', label: 'Activities & Adventures' },
+      { key: 'Other', label: 'More Deals' },
+    ];
+
+    let restHtml = '';
+    if (rest.length) {
+      if (f.cat === 'ALL') {
+        const grouped = new Map();
+        for (const m of rest) {
+          const k = m.category || 'Other';
+          if (!grouped.has(k)) grouped.set(k, []);
+          grouped.get(k).push(m);
+        }
+        restHtml = CAT_ORDER
+          .filter(c => grouped.has(c.key))
+          .map(c => {
+            const items = grouped.get(c.key);
+            return `
+              <section class="match-cat-section">
+                <div class="match-cat-header">
+                  <div class="match-cat-title-wrap">
+                    <h3 class="match-cat-title">${esc(c.label)}</h3>
+                    <span class="match-cat-count">${items.length}</span>
+                  </div>
+                  <span class="match-cat-swipe-hint">Swipe →</span>
+                </div>
+                <div class="matches-rest match-cat-row">
+                  ${items.map((m) => renderMatchCard(m, 0)).join('')}
+                </div>
+              </section>
+            `;
+          }).join('');
+      } else {
+        restHtml = `
+          <div class="matches-rest-header">
+            <span>More Comparisons (${rest.length})</span>
+          </div>
+          <div class="matches-rest">
+            ${rest.map((m) => renderMatchCard(m, 0)).join('')}
+          </div>
+        `;
+      }
+    }
+
     list.innerHTML = `
       <div class="sticky-deck-header">
         <span class="sticky-deck-label"><span class="sticky-deck-dot" aria-hidden="true"></span>Top ${topFive.length} Deals — Stacked View</span>
@@ -460,14 +509,7 @@ function renderMatches() {
       <div class="sticky-deck">
         ${topFive.map((m, idx) => renderMatchCard(m, idx + 1)).join('')}
       </div>
-      ${rest.length ? `
-        <div class="matches-rest-header">
-          <span>More Comparisons (${rest.length})</span>
-        </div>
-        <div class="matches-rest">
-          ${rest.map((m) => renderMatchCard(m, 0)).join('')}
-        </div>
-      ` : ''}
+      ${restHtml}
     `;
     return;
   }

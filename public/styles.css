@@ -1143,6 +1143,54 @@ html {
   gap: 14px;
 }
 
+.match-cat-section {
+  margin-top: 14px;
+}
+
+.match-cat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 2px 8px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.match-cat-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.match-cat-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.match-cat-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  border: 1px solid var(--emerald-border);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.match-cat-swipe-hint {
+  display: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--emerald);
+}
+
 /* Match Cards (Grid mode) — 4 per row on desktop */
 .matches-list.is-grid {
   display: grid;
@@ -2373,6 +2421,30 @@ html {
   }
   .modal-actions .btn {
     width: 100%;
+  }
+
+  .match-cat-swipe-hint {
+    display: inline-block;
+  }
+  .match-cat-row {
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    margin-left: -14px;
+    margin-right: -14px;
+    padding: 4px 14px 12px;
+    gap: 12px;
+  }
+  .match-cat-row::-webkit-scrollbar {
+    display: none;
+  }
+  .match-cat-row .match-card {
+    flex: 0 0 86%;
+    max-width: 340px;
+    scroll-snap-align: start;
   }
 
   .match-body { padding: 13px; gap: 10px; }
