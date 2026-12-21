@@ -1,9 +1,9 @@
 {
-  "name": "sa-deal-compare",
+  "name": "my-city-deals",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Price comparison dashboard for Daddy's Deals, Hyperli, WikiDeals, and FOMO SA",
+  "description": "My City Deals — Price comparison dashboard for Daddy's Deals, Hyperli, WikiDeals, and FOMO SA",
   "scripts": {
     "sync": "node scraper.mjs",
     "start": "node server.mjs"

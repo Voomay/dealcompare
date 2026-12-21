@@ -7,7 +7,7 @@ import { runSync } from './scraper.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const SNAPSHOT_PATH = path.join(__dirname, 'data', 'snapshot.json');
-const PORT = Number(process.env.PORT || 3456);
+const PORT = Number(process.env.PORT || 8800);
 
 let syncInProgress = false;
 
@@ -103,5 +103,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`\nDealCompare SA running at http://localhost:${PORT}\n`);
+  console.log(`\nMy City Deals running at http://localhost:${PORT}\n`);
 });
