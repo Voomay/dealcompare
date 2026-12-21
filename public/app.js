@@ -616,9 +616,7 @@ function setActiveNav(target) {
 
 function handleNav(target) {
   if (target === 'home') {
-    switchTab('matches');
-    setActiveNav('home');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.location.href = window.location.pathname || '/';
     return;
   }
   switchTab(target);
