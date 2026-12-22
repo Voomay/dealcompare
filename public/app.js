@@ -402,7 +402,7 @@ function renderMatches() {
             ${o.originalPrice ? `<span class="offer-orig">${fmtZar(o.originalPrice)}</span>` : ''}
           </div>
           <span class="offer-delta ${deltaClass}">${deltaLabel}</span>
-          <a class="btn btn-secondary btn-sm" ${transferAttrs(o.url, o.source, meta.name, o.title || m.title, o.price)}>Get Deal ↗</a>
+          <a class="btn btn-primary btn-sm" ${transferAttrs(o.url, o.source, meta.name, o.title || m.title, o.price)}>Get Deal ↗</a>
         </div>
       `;
     }).join('');
@@ -737,7 +737,7 @@ function renderSaved() {
                   <div class="offer-site">${siteLogoHtml(meta)}<span class="offer-site-name">${esc(meta.name)}</span></div>
                   <div class="offer-price-col"><span class="offer-price">${fmtZar(o.price)}</span>${o.originalPrice ? `<span class="offer-orig">${fmtZar(o.originalPrice)}</span>` : ''}</div>
                   <span class="offer-delta ${isCheapest ? 'best' : diff > 0 ? 'more' : 'equal'}">${isCheapest ? 'Cheapest' : diff > 0 ? `+${fmtZar(diff)}` : 'Same price'}</span>
-                  <a class="btn btn-secondary btn-sm" ${transferAttrs(o.url, o.source, meta.name, o.title || m.title, o.price)}>Get Deal ↗</a>
+                  <a class="btn btn-primary btn-sm" ${transferAttrs(o.url, o.source, meta.name, o.title || m.title, o.price)}>Get Deal ↗</a>
                 </div>`;
             }).join('')}
           </div>
