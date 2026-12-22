@@ -30,7 +30,6 @@ body {
     radial-gradient(820px circle at 50% 100%, rgba(192, 241, 28, 0.06), transparent 58%),
     radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
-  background-attachment: fixed;
   color: var(--text);
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
@@ -253,13 +252,11 @@ body {
   background-position: center 45%;
   background-repeat: no-repeat;
   opacity: 0;
-  transform: scale(1.04);
-  transition: opacity 0.9s ease-in-out, transform 3.8s ease-out;
-  will-change: opacity, transform;
+  transition: opacity 0.85s ease-in-out;
+  will-change: opacity;
 }
 .hero-slide.active {
   opacity: 1;
-  transform: scale(1);
 }
 
 .hero-scrim {
@@ -1517,9 +1514,8 @@ html {
 }
 
 .pill-dark {
-  background: rgba(15, 23, 42, 0.82);
+  background: rgba(10, 10, 10, 0.88);
   color: #fff;
-  backdrop-filter: blur(4px);
 }
 
 .pill-cat {
