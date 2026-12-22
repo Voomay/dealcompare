@@ -148,13 +148,13 @@ function transferAttrs(url, source, sourceName, title = '', price = null) {
 }
 
 function openTransferModal({ url, source, sourceName, title, price }) {
-  const meta = SOURCE_META[source] || { name: sourceName || 'the deal site', short: (sourceName || '?').slice(0, 2).toUpperCase(), color: '#ea580c' };
+  const meta = SOURCE_META[source] || { name: sourceName || 'the deal site', short: (sourceName || '?').slice(0, 2).toUpperCase(), color: '#c0f11c' };
   const name = meta.name || sourceName || 'the deal site';
 
   const partnerImg = el('transferPartnerImg');
   const partnerDot = el('transferPartnerDot');
   partnerDot.textContent = meta.short || name.slice(0, 2).toUpperCase();
-  partnerDot.style.background = meta.color || '#ea580c';
+  partnerDot.style.background = meta.color || '#c0f11c';
   if (meta.logo) {
     partnerImg.src = meta.logo;
     partnerImg.alt = name;
@@ -299,7 +299,7 @@ function renderHeroSpotlight(animate = false) {
   const top = pool[state.spotlightIdx];
   const lowOffer = top.offers[0];
   const highOffer = top.offers[top.offers.length - 1];
-  const lowMeta = SOURCE_META[lowOffer.source] || { name: lowOffer.sourceName, color: '#ea580c' };
+  const lowMeta = SOURCE_META[lowOffer.source] || { name: lowOffer.sourceName, color: '#c0f11c' };
   const highMeta = SOURCE_META[highOffer.source] || { name: highOffer.sourceName, color: '#64748b' };
 
   spot.innerHTML = `
