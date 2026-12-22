@@ -76,7 +76,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261222lime2" />
+  <link rel="stylesheet" href="/styles.css?v=20261222slides" />
 </head>
 <body>
   <header class="topbar">
@@ -122,7 +122,16 @@
     </div>
   </header>
 
-  <section class="hero" aria-label="Introduction">
+  <section class="hero" id="heroSection" aria-label="Introduction">
+    <!-- Cape Town Slideshow Layers -->
+    <div class="hero-slides" aria-hidden="true">
+      <div class="hero-slide active" style="background-image:url('/hero-bg.jpg')" data-label="Cape Town · Stays & Coast"></div>
+      <div class="hero-slide" style="background-image:url('/hero-dining.jpg')" data-label="Cape Town · Dining & Wine"></div>
+      <div class="hero-slide" style="background-image:url('/hero-helicopter.jpg')" data-label="Cape Town · Helicopter Tours"></div>
+      <div class="hero-slide" style="background-image:url('/hero-hiking.jpg')" data-label="Cape Town · Hiking & Trails"></div>
+    </div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
     <div class="container hero-inner">
       <div class="hero-copy">
         <div class="hero-eyebrow">
@@ -149,6 +158,17 @@
       <div class="hero-spotlight" id="heroSpotlight">
         <div class="spotlight-label">Top saving spotted</div>
         <div class="spotlight-loading">Finding the biggest price gap…</div>
+      </div>
+    </div>
+
+    <!-- Slideshow Indicator Dots & Caption -->
+    <div class="hero-slide-controls" aria-label="Hero slideshow controls">
+      <span class="hero-slide-caption" id="heroSlideCaption">Cape Town · Stays &amp; Coast</span>
+      <div class="hero-dots" id="heroDots">
+        <button class="hero-dot active" type="button" data-slide="0" aria-label="Slide 1: Cape Town coastline"></button>
+        <button class="hero-dot" type="button" data-slide="1" aria-label="Slide 2: Dining & Wine"></button>
+        <button class="hero-dot" type="button" data-slide="2" aria-label="Slide 3: Helicopter Tours"></button>
+        <button class="hero-dot" type="button" data-slide="3" aria-label="Slide 4: Hiking & Trails"></button>
       </div>
     </div>
   </section>
