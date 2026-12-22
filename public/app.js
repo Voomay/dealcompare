@@ -63,7 +63,7 @@ const SHARE_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" s
 const state = {
   data: null,
   tab: 'matches',
-  matchLayout: localStorage.getItem('dc-match-layout') || 'list',
+  matchLayout: localStorage.getItem('dc-match-layout-v2') || 'grid',
   allDealsLimit: 48,
   selectedIds: new Set(),
   favMatches: loadFavSet('dc-fav-matches'),
@@ -815,7 +815,7 @@ function switchTab(tab) {
 
 function setMatchLayout(layout) {
   state.matchLayout = layout === 'grid' ? 'grid' : 'list';
-  try { localStorage.setItem('dc-match-layout', state.matchLayout); } catch {}
+  try { localStorage.setItem('dc-match-layout-v2', state.matchLayout); } catch {}
   document.querySelectorAll('#viewToggle .view-btn').forEach(btn => {
     const active = btn.dataset.layout === state.matchLayout;
     btn.classList.toggle('active', active);

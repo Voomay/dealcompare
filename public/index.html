@@ -72,11 +72,11 @@
     ]
   }
   </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230f172a'/%3E%3Cstop offset='1' stop-color='%23ea580c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 24h20l6 8-6 8H18a4 4 0 0 1-4-4v-8a4 4 0 0 1 4-4z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='32' r='3' fill='%23fb923c'/%3E%3Cpath d='M36 18h10l6 8-6 8' fill='none' stroke='%23fb923c' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c0f11c'/%3E%3Cpath d='M18 24h20l6 8-6 8H18a4 4 0 0 1-4-4v-8a4 4 0 0 1 4-4z' fill='none' stroke='%23000000' stroke-width='4.2' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='32' r='3.2' fill='%23000000'/%3E%3Cpath d='M36 18h10l6 8-6 8' fill='none' stroke='%23000000' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261222lime" />
+  <link rel="stylesheet" href="/styles.css?v=20261222lime2" />
 </head>
 <body>
   <header class="topbar">
@@ -84,21 +84,14 @@
       <a href="/" class="brand" id="brandHomeLink" title="My City Deals — Home">
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 40 40" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="dcLogoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#000000"/>
-                <stop offset="52%" stop-color="#1e293b"/>
-                <stop offset="100%" stop-color="#b4e600"/>
-              </linearGradient>
-            </defs>
-            <rect width="40" height="40" rx="11" fill="url(#dcLogoGrad)"/>
-            <!-- Back tag (coral comparison layer) -->
-            <path d="M16 11.5h11.2c.8 0 1.6.4 2.1 1l4.2 5.2c.7.9.7 2.1 0 3l-4.2 5.2c-.5.6-1.3 1-2.1 1" stroke="#c0f11c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect width="40" height="40" rx="11" fill="#c0f11c"/>
+            <!-- Back tag (solid black comparison layer) -->
+            <path d="M16 11.5h11.2c.8 0 1.6.4 2.1 1l4.2 5.2c.7.9.7 2.1 0 3l-4.2 5.2c-.5.6-1.3 1-2.1 1" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             <!-- Front price tag -->
-            <path d="M9.5 16.5A2.5 2.5 0 0 1 12 14h10.2c.8 0 1.5.35 2 .95l4.1 5.05-4.1 5.05c-.5.6-1.2.95-2 .95H12a2.5 2.5 0 0 1-2.5-2.5v-7Z" fill="rgba(255,255,255,0.08)" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/>
-            <!-- Check / best price sparkle -->
-            <circle cx="15.2" cy="20" r="2.1" fill="#c0f11c"/>
-            <path d="M20 20h3.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            <path d="M9.5 16.5A2.5 2.5 0 0 1 12 14h10.2c.8 0 1.5.35 2 .95l4.1 5.05-4.1 5.05c-.5.6-1.2.95-2 .95H12a2.5 2.5 0 0 1-2.5-2.5v-7Z" fill="rgba(0,0,0,0.08)" stroke="#000000" stroke-width="2.4" stroke-linejoin="round"/>
+            <!-- Check / best price dot -->
+            <circle cx="15.2" cy="20" r="2.2" fill="#000000"/>
+            <path d="M20 20h3.6" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
           </svg>
         </div>
         <div>
@@ -265,14 +258,14 @@
       </select>
 
       <div class="view-toggle" id="viewToggle" role="group" aria-label="Layout format">
-        <button class="view-btn active" type="button" data-layout="list" title="List view" aria-pressed="true">
+        <button class="view-btn" type="button" data-layout="list" title="List view" aria-pressed="false">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
             <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
           </svg>
           <span>List</span>
         </button>
-        <button class="view-btn" type="button" data-layout="grid" title="Grid view" aria-pressed="false">
+        <button class="view-btn active" type="button" data-layout="grid" title="Grid view" aria-pressed="true">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
             <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
@@ -329,21 +322,14 @@
         <div class="transfer-logo-slot">
           <div class="transfer-main-logo">
             <svg viewBox="0 0 40 40" width="52" height="52" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="dcModalGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#000000"/>
-                  <stop offset="52%" stop-color="#1e293b"/>
-                  <stop offset="100%" stop-color="#b4e600"/>
-                </linearGradient>
-              </defs>
-              <rect width="40" height="40" rx="11" fill="url(#dcModalGrad)"/>
-              <path d="M16 11.5h11.2c.8 0 1.6.4 2.1 1l4.2 5.2c.7.9.7 2.1 0 3l-4.2 5.2c-.5.6-1.3 1-2.1 1" stroke="#c0f11c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M9.5 16.5A2.5 2.5 0 0 1 12 14h10.2c.8 0 1.5.35 2 .95l4.1 5.05-4.1 5.05c-.5.6-1.2.95-2 .95H12a2.5 2.5 0 0 1-2.5-2.5v-7Z" fill="rgba(255,255,255,0.08)" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/>
-              <circle cx="15.2" cy="20" r="2.1" fill="#c0f11c"/>
-              <path d="M20 20h3.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              <rect width="40" height="40" rx="11" fill="#c0f11c"/>
+              <path d="M16 11.5h11.2c.8 0 1.6.4 2.1 1l4.2 5.2c.7.9.7 2.1 0 3l-4.2 5.2c-.5.6-1.3 1-2.1 1" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9.5 16.5A2.5 2.5 0 0 1 12 14h10.2c.8 0 1.5.35 2 .95l4.1 5.05-4.1 5.05c-.5.6-1.2.95-2 .95H12a2.5 2.5 0 0 1-2.5-2.5v-7Z" fill="rgba(0,0,0,0.08)" stroke="#000000" stroke-width="2.4" stroke-linejoin="round"/>
+              <circle cx="15.2" cy="20" r="2.2" fill="#000000"/>
+              <path d="M20 20h3.6" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
           </div>
-          <span class="transfer-logo-caption">DealCompare SA</span>
+          <span class="transfer-logo-caption">My City Deals</span>
         </div>
 
         <div class="transfer-arrow-line">
@@ -504,17 +490,11 @@
         <div class="footer-brand">
           <div class="brand-mark footer-mark" aria-hidden="true">
             <svg viewBox="0 0 40 40" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="dcFooterGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#000000"/>
-                  <stop offset="100%" stop-color="#b4e600"/>
-                </linearGradient>
-              </defs>
-              <rect width="40" height="40" rx="11" fill="url(#dcFooterGrad)"/>
-              <path d="M16 11.5h11.2c.8 0 1.6.4 2.1 1l4.2 5.2c.7.9.7 2.1 0 3l-4.2 5.2c-.5.6-1.3 1-2.1 1" stroke="#c0f11c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M9.5 16.5A2.5 2.5 0 0 1 12 14h10.2c.8 0 1.5.35 2 .95l4.1 5.05-4.1 5.05c-.5.6-1.2.95-2 .95H12a2.5 2.5 0 0 1-2.5-2.5v-7Z" fill="rgba(255,255,255,0.08)" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/>
-              <circle cx="15.2" cy="20" r="2.1" fill="#c0f11c"/>
-              <path d="M20 20h3.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              <rect width="40" height="40" rx="11" fill="#c0f11c"/>
+              <path d="M16 11.5h11.2c.8 0 1.6.4 2.1 1l4.2 5.2c.7.9.7 2.1 0 3l-4.2 5.2c-.5.6-1.3 1-2.1 1" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9.5 16.5A2.5 2.5 0 0 1 12 14h10.2c.8 0 1.5.35 2 .95l4.1 5.05-4.1 5.05c-.5.6-1.2.95-2 .95H12a2.5 2.5 0 0 1-2.5-2.5v-7Z" fill="rgba(0,0,0,0.08)" stroke="#000000" stroke-width="2.4" stroke-linejoin="round"/>
+              <circle cx="15.2" cy="20" r="2.2" fill="#000000"/>
+              <path d="M20 20h3.6" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
           </div>
           <span class="footer-brand-name">My City <span class="hero-highlight">Deals</span></span>
