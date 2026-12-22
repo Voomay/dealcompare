@@ -1286,42 +1286,14 @@ loadData();
   });
 })();
 
-// ─── Hero Background Slideshow (Cape Town Coast, Dining, Helicopter, Hiking) ──
+// ─── Hero Background Slideshow (smooth 3s crossfade) ─────────────────────────
 (function initHeroSlideshow() {
-  const hero = el('heroSection');
   const slides = [...document.querySelectorAll('.hero-slide')];
-  const dots = [...document.querySelectorAll('#heroDots .hero-dot')];
-  const caption = el('heroSlideCaption');
-  if (!slides.length) return;
+  if (slides.length < 2) return;
 
   let current = 0;
-  let timer = null;
-
-  function goTo(idx) {
-    current = (idx + slides.length) % slides.length;
+  setInterval(() => {
+    current = (current + 1) % slides.length;
     slides.forEach((s, i) => s.classList.toggle('active', i === current));
-    dots.forEach((d, i) => d.classList.toggle('active', i === current));
-    if (caption) caption.textContent = slides[current].dataset.label || '';
-  }
-
-  function startAuto() {
-    stopAuto();
-    timer = setInterval(() => goTo(current + 1), 5500);
-  }
-
-  function stopAuto() {
-    if (timer) { clearInterval(timer); timer = null; }
-  }
-
-  dots.forEach((btn, i) => {
-    btn.addEventListener('click', () => {
-      goTo(i);
-      startAuto();
-    });
-  });
-
-  hero?.addEventListener('mouseenter', stopAuto);
-  hero?.addEventListener('mouseleave', startAuto);
-
-  startAuto();
+  }, 3000);
 })();

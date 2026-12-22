@@ -254,7 +254,7 @@ body {
   background-repeat: no-repeat;
   opacity: 0;
   transform: scale(1.04);
-  transition: opacity 1.15s ease-in-out, transform 6.5s ease-out;
+  transition: opacity 0.9s ease-in-out, transform 3.8s ease-out;
   will-change: opacity, transform;
 }
 .hero-slide.active {
@@ -283,7 +283,7 @@ body {
   gap: 36px;
   align-items: center;
   padding-top: 46px;
-  padding-bottom: 58px;
+  padding-bottom: 46px;
 }
 
 .hero-copy {
